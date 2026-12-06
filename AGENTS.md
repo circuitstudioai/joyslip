@@ -15,8 +15,8 @@ If those files disagree, stop and ask. Do not invent a third product.
 ## Stack (summary)
 
 - Shared TypeScript `core`. No agent framework. The model only returns ids from our hobby library and writes short wording, with a template fallback.
-- One MCP server package, two modes: self-host (stdio or local HTTP, no OAuth or a simple token, SQLite) and hosted (Convex backend, multi-tenant). The remote Streamable HTTP server with OAuth 2.1 comes later. Postgres and Supabase are not used.
-- Telegram reference bot (grammY). Telegram first. WhatsApp later, not now.
+- One MCP server package, two modes: self-host (stdio or local HTTP, no OAuth or a simple token, SQLite) and hosted (Convex backend, multi-tenant). Remote Streamable HTTP with OAuth 2.1 comes later. Postgres and Supabase are not used.
+- Telegram reference bot (grammY). Hosted web comes first, then hosted Telegram. Self-host bot and skill remain secondary v0.1 surfaces. WhatsApp stays later.
 - Next.js is the hosted web app, on top of Convex. It holds no product logic.
 - Licenses: Apache-2.0 for code, image assets and hobby content (copyright Circuit Studio AI Inc.). DCO sign-off on every commit.
 

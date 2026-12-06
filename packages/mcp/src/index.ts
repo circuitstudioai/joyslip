@@ -1,0 +1,14 @@
+import {mkdir} from 'node:fs/promises';
+import {homedir} from 'node:os';
+import {join} from 'node:path';
+import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
+import {SqliteStore} from '../../store-sqlite/src/index.ts';
+import {createService} from '../../core/src/service.ts';
+import {library} from '../../core/src/library.generated.ts';
+import {createMcpServer} from './server.ts';
+const folder=process.env.JOYSLIP_HOME??join(homedir(),'.joyslip');
+await mkdir(folder,{recursive:true,mode:0o700});
+const store=new SqliteStore(join(folder,'joyslip.sqlite'));
+const server=createMcpServer(createService(store,'local',library));
+await server.connect(new StdioServerTransport());
+for(const signal of ['SIGINT','SIGTERM'] as const)process.on(signal,async()=>{await server.close();store.close();process.exit(0);});

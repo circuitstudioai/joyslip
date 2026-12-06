@@ -24,3 +24,12 @@ id_ed25519
 # misc
 .DS_Store
 Thumbs.db
+
+# build and test output
+node_modules/
+.next/
+dist/
+coverage/
+test-results/
+playwright-report/
+.convex/
