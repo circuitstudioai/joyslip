@@ -9,10 +9,11 @@ The local SQLite path remains part of the existing skill-first requirements.
 
 ## Unresolved release decisions
 
-The owner is clarifying the first beta surface and hosted data policy.
+Owner approved web, Telegram and skill together; beta data may use his Convex account.
+US East and branch/PR publication were approved on 2026-12-06.
 PRD hosted release gates remain open. No production deployment or spend is authorized by this ADR.
-PRD section 15 forbids pushes, while AGENTS.md requests pull requests.
-Keep work local until that publication conflict is resolved.
+The owner resolved the PRD section 15 publication conflict in chat.
+Use the configured organization DCO identity documented in CONTRIBUTING.md.
 
 ## Quota recovery
 
