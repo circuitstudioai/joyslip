@@ -1708,7 +1708,6 @@ Section 3.4 has the proposed defaults.
 17. The account sign-in on Convex for the paid tier (M16, DP7), then the OAuth approach for Phase 2 (M26).
 17a. Read the Convex terms and confirm that Free and Starter may carry a commercial product (A9). Measure real usage (A11).
 17b. Confirm that grammY's webhook handler runs in a Convex HTTP action or Node action (section 6.9).
-17c. Update `docs/architecture.md` so it matches D29 and D30. It still describes Postgres and Supabase. Until then, this PRD wins on the hosted store (see `AGENTS.md`).
 18. Verify install and config on OpenClaw, Hermes and nanobot (M19 to M21).
 19. Signing and SLSA method for releases. No level is claimed until checked.
 20. Hosting configuration within the $100 cap (ADR 0010).
