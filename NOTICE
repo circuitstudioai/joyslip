@@ -1,0 +1,42 @@
+Joyslip
+Copyright 2026 Circuit Studio AI Inc.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Source code, image and design assets, and hobby content text (when it
+lands under content/) are all licensed under the Apache License 2.0.
+There is one LICENSE file for the project.
+
+Higgsfield Outputs (the hero, onboarding and empty-state PNGs under
+docs/design/assets/) carry extra limits required by the Higgsfield Terms
+of Use (https://higgsfield.ai/terms, last updated 23 October 2026;
+re-read 5 December 2026). These lines apply only to those files. They
+are terms limits, not a second licence:
+
+- Do not use those Outputs, or data derived from them, to train,
+  fine-tune or distill a machine-learning model, and do not allow a
+  third party to do so (Terms §5.2(iv)). Also do not use them to
+  improve a product that competes with Higgsfield (Terms §5.1(iii)).
+- Do not represent those Outputs as human-generated (§5.2(xi), §11.7).
+- Disclose that they are AI-generated where the law requires it
+  (§5.5, §11.7).
+- Do not remove, alter or obscure provenance marks Higgsfield applied
+  (§5.5, §6.4), including the embedded hf-job-id metadata and C2PA
+  marks.
+
+A public "Generated with Higgsfield" credit is not clearly required by
+the Terms themselves. §11.8 requires attribution only where Higgsfield's
+documentation or brand guidelines say so. That check remains open.
+
+The name Joyslip and the project logo are not licensed with the code.
+See TRADEMARK.md.
