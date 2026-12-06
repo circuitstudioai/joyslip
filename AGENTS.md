@@ -6,7 +6,7 @@ You are building Joyslip for Circuit Studio AI. Read the docs before you write c
 
 Build from, in this order:
 
-1. `docs/PRD.md` — product requirements (Product-owned; may start as a placeholder).
+1. `docs/PRD.md` — product requirements (Product-owned, v1.4). The primary goal is the fastest revenue from non-developer parents. Build order: core, hosted web, Telegram, skill.
 2. `docs/architecture.md` — architecture, stack, repo and license (Circuit Dev).
 3. `docs/design/` — visual design and tokens (Designer-owned; may start as a placeholder).
 
@@ -15,9 +15,9 @@ If those files disagree, stop and ask. Do not invent a third product.
 ## Stack (summary)
 
 - Shared TypeScript `core`. No agent framework. The model only returns ids from our hobby library and writes short wording, with a template fallback.
-- One MCP server package, two modes: self-host (stdio or local HTTP, no OAuth or a simple token, SQLite) and hosted (Streamable HTTP and OAuth later; owner selected Convex for hosted storage on 2026-12-06).
-- Telegram reference bot (grammY). Owner update 2026-12-06: build web, bot and skill for the beta. WhatsApp remains later.
-- Next.js is only the web shell.
+- One MCP server package, two modes: self-host (stdio or local HTTP, no OAuth or a simple token, SQLite) and hosted (Convex backend, multi-tenant). Remote Streamable HTTP with OAuth 2.1 comes later. Postgres and Supabase are not used.
+- Telegram reference bot (grammY). Hosted web comes first, then hosted Telegram. Self-host bot and skill remain secondary v0.1 surfaces. WhatsApp stays later.
+- Next.js is the hosted web app, on top of Convex. It holds no product logic.
 - Licenses: Apache-2.0 for code, image assets and hobby content (copyright Circuit Studio AI Inc.). DCO sign-off on every commit.
 
 Details and decisions are in `docs/architecture.md`. Do not silently replace that stack.
