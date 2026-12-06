@@ -4,7 +4,8 @@ Author: Circuit Dev (principal software architect, Circuit Studio AI)
 Status: DRAFT v1 for Abhishek, Product, Designer and OpenClaw
 Written: Saturday 5 Dec 2026, America/Toronto (ET). All times below are ET unless marked UTC.
 Revised: later the same day (ET), to fold in Market Research YT-1b (one remote MCP server with OAuth, directory listings, billing on our site, explicit-save memory) and Abhishek's decisions of 5 Dec 2026, relayed by Chief of Staff.
-Status note: several open questions are now marked DECIDED (section 16). A pre-public security checklist is in section 19. Draft files for a future public repo are staged locally and have not been pushed.
+Revised again: 6 Dec 2026 (ET). Abhishek approved, in his own words, "Update architecture we will use convex paid as needed." This revision follows PRD v1.4. The primary goal is the fastest revenue from non-developer parents (D26, D27). Convex is the backend for every hosted part and replaces Postgres (D29). Supabase is not used (D30). SQLite stays for self-host and the skill, behind the same `Store` interface. The US$100/month cap stays (D7, D31). Milestones are M0 to M31, in the order core, hosted web, Telegram, then skill (D32).
+Status note: several open questions are now marked DECIDED (section 16). A pre-public security checklist is in section 19. The 6 Dec revision updates the hosted backend, the build order and the hosting plan. It does not re-research the 5 Dec sources.
 Scope: research and recommendations only. I wrote no application code, opened no PR, pushed nothing, changed no setting, and sent no message. Nothing here goes public without Abhishek's go.
 
 **Name and repo:** The product is Joyslip. The public GitHub repository is `circuitstudioai/joyslip`. The package and skill slug is `joyslip`. Tools use the prefix `joyslip_*`. The working title was Your Turn. Historical references to the old private repo `circuitstudioai/your-turn` and to the existing Hobby-team site `your-turn-three.vercel.app` are intentional and refer to those existing artifacts only.
@@ -19,11 +20,11 @@ Inputs I read: the v1 repo (read-only, via GitHub tools), the live site (curl), 
 
 ### 0.1 Headline recommendation
 
-1. **Shape: skill-first, with a small shared core, served through one MCP server in two modes.** Ship a portable `your-turn` skill, a Telegram reference bot, and a hosted no-install path on the same core. The MCP server is the common door: local stdio or HTTP (no OAuth, or a simple token, SQLite) for self-host; remote Streamable HTTP with OAuth 2.1 and Postgres for the hosted multi-tenant path. That hosted door also serves a Claude directory listing and, later, a ChatGPT plugin. Billing stays on our own site. Memory holds only what users explicitly save. I agree with YT-1 and most of YT-1b, with the caveats in section 3.2.
+1. **Shape: one shared core, hosted first (D26, D27, D28).** The primary goal is the fastest revenue from non-developer parents. v0.1 ships the hosted web app and the hosted Telegram weekly buddy, with a proposed paid tier on our own site. The self-host bot and the skill stay in v0.1 as secondary channels on the same core. One `Store` interface has two backends: Convex for every hosted part, and SQLite for self-host and the skill (D29). The MCP server is the common door: local stdio or HTTP (no OAuth, or a simple token, SQLite) for self-host. The remote Streamable HTTP server with OAuth 2.1 comes later (M25 to M28) and uses the same Convex deployment. That later door serves a Claude directory listing and, after that, a ChatGPT plugin. Billing stays on our own site. Memory holds only what users explicitly save. I agree with YT-1 and most of YT-1b, with the caveats in section 3.2.
 2. **No agent framework.** Product's design already makes the model a word-writer that returns ids from our library (PRD 8.1). That needs only a provider-agnostic call layer: the Vercel AI SDK core (Apache-2.0) with Gemini, OpenRouter, Ollama and a mock provider. Mastra, LangGraph, Google ADK, OpenAI Agents, Pydantic AI and Letta are not needed for the MVP (section 12).
 3. **Hosts to target:** OpenClaw, Hermes Agent and nanobot for the OSS skill. Claude (directory connector) and later ChatGPT (plugin) for the hosted MCP. One skill package works on the three OSS hosts, with thin adapters (section 4). Directory listings are a later step and need Abhishek's go (section 7).
-4. **Reference bot and hosted version run on:** TypeScript, a host-independent `core` package, one MCP server package with two modes, grammY for Telegram (long polling for self-host, webhook for hosted), Drizzle on Postgres (hosted and Compose) and SQLite (local), Next.js only for the web/PWA shell and, later, billing.
-5. **Our defaults:** Gemini paid tier only, model `gemini-3.1-flash-lite` (section 20). Vercel Pro, once Abhishek has set up the paid budget. Supabase Pro as plain Postgres, or another paid Postgres. Free tiers are not used for a company-owned demo with family data (section 9). Paid hosting cap: **US$100/month total** (section 20). No spend until Abhishek does the sign-ups himself.
+4. **What it runs on:** TypeScript, a host-independent `core` package, one MCP server package with two modes, grammY for Telegram (long polling for self-host, webhook for hosted). One `Store` interface, two backends: Convex for hosted storage, auth and scheduling (the web app and the Telegram buddy), and SQLite for self-host and the skill. Next.js is the hosted web app, on top of Convex. It holds no product logic. Billing pages, when they land, are on our own site (D28).
+5. **Our defaults:** Gemini paid tier only, model `gemini-3.1-flash-lite` (section 20). Vercel Pro for the Next.js shell, once Abhishek has set up the paid budget. Convex for every hosted part (D29, D30). Use Convex paid plans as needed: start on the free or Starter plan, and move to a paid plan (for example Professional) before any real family data or commercial launch. Paid hosting cap: **US$100/month total** (D7, D31, section 20). No spend until Abhishek does the sign-ups himself.
 6. **Hobby-term finding still stands:** Vercel Hobby is "personal or non-commercial" and may use Your Content to train AI models ([Terms](https://vercel.com/legal/terms)). The live `your-turn-three.vercel.app` project is on a Hobby team. Move it only after the paid plan is in place (section 9.1 and 20).
 7. **Repo (DECIDED):** a fresh public `circuitstudioai` repo from one clean commit, after the pre-public security checklist in section 19 passes. Archive the old `your-turn` repo. Invite `abhisheksisodia`.
 8. **License (DECIDED):** Apache-2.0 for code, DCO sign-off, no `ee/` folder at launch. Hobby content: Apache-2.0, the same as the code and assets. Copyright holder: Circuit Studio AI Inc. `SECURITY.md` contact: contact@circuitstudio.ca.
@@ -35,7 +36,7 @@ Inputs I read: the v1 repo (read-only, via GitHub tools), the live site (curl), 
 | # | Question | Short answer |
 | --- | --- | --- |
 | 1 | PR #1: closed vs merged vs deployed | **All three are true.** Merged 2026-11-18 6:57 AM ET by the `circuitstudioai` account as a squash commit `1395ec7`, which is `main` HEAD. The production deploy of that commit went live about 2 minutes later. **DECIDED (5 Dec 2026):** Abhishek merged it himself. |
-| 2 | Do free hosting tiers allow a company-owned public demo? | **Vercel Hobby: no** (personal or non-commercial only). **Supabase Free:** no non-commercial clause found, but projects pause after 1 week idle and have no backups. **Render Free:** "Do not use them for production". **Fly, Railway:** commercial use not addressed on the pages I read (unverified). **Cloudflare:** terms do not bar commercial use, but the stack must fit Workers or Pages. Section 9.1. |
+| 2 | Do free hosting tiers allow a company-owned public demo? | **Convex is the hosted backend (D29).** Start on Free or Starter for development and the no-data demo. Move to a paid plan (for example Professional) before any real family data or commercial launch. Whether Free and Starter may carry a commercial product was unverified when the PRD was written (PRD A9), so a commercial launch waits for the paid plan. **Vercel Hobby: no.** **Supabase is not used (D30).** The 5 Dec notes on other free hosts stay in section 9.1 as research. |
 | 3 | Do free model tiers train on inputs? | **Gemini unpaid: yes** (content is used to improve Google products; humans may read it; "Do not submit sensitive, confidential, or personal information"). **Gemini paid: no.** **OpenRouter:** depends on the provider; some may train, and you can filter them out. **OpenAI API:** not used for training by default. For family data use paid Gemini, a no-train OpenRouter route, or local Ollama. Section 9.2. |
 | 4 | MIT vs AGPL-3.0 with an `ee/` folder | **DECIDED:** Apache-2.0 with DCO for code, assets and hobby content. No `ee/` at launch. Section 14. |
 | 5 | Reuse the repo or start fresh | **DECIDED:** a fresh public `circuitstudioai` repo from one clean commit, after the section 19 checklist passes. Archive the old repo. Invite `abhisheksisodia`. The old repo has no LICENSE, Toronto/RLS copy, and Maple/Billyard names in older commits and PR refs. My secrets scan found no keys, but it was a pattern scan, not a full gitleaks run. Section 13. |
@@ -142,33 +143,33 @@ I read the diffs of 9 commits (the 8 PR commits plus PR #2's commit) and ran reg
 - An idempotent scheduler tick with catch-up and quiet hours (US-19).
 - `MODEL_PROVIDER=gemini|openrouter|ollama`, template fallback, daily cap, kill switch, `model_usage` with no text (US-20, US-21).
 - Export and delete, age bands only, no names, no location (US-22, US-23, PRD 11.2).
-- Drop Supabase Auth and `auth.uid()` RLS (A9). I agree.
+- Drop the old v1 Supabase Auth and `auth.uid()` row checks. I agree. Hosted access checks live inside Convex functions (D29, D30). See section 7.5.
 
 ### 2.2 Conflicts and changes (please resolve)
 
 | # | Product says | I recommend | Why |
 | --- | --- | --- | --- |
 | C1 | "Single Next.js app" is the centre (A9, PRD 10.1) | Centre is a `core` package. Next.js is only the web/PWA shell. | The skill, MCP server and bot must run without Next.js. |
-| C2 | Postgres only, one schema for self-host and hosted | Postgres for the app (as Product says). **SQLite adapter for the skill and single-family mode.** One shared store interface and one contract test suite. | A skill user will not run Docker and Postgres. Needs a spike to confirm (open question Q10). |
+| C2 | Postgres only, one schema for self-host and hosted (older Product text) | **DECIDED in PRD v1.4 (D29):** one `Store` interface, two backends. Convex for every hosted part. SQLite for the skill and the self-host bot. One contract test suite. The spike is milestone M2. | A skill user will not run a hosted backend. There is no Postgres adapter. |
 | C3 | Mobile PWA is a MUST (mvp-scope) | Keep a thin web app for the hosted path and the no-key demo. Demote the full PWA from "must for the skill and reference bot". | Skill-first reaches tinkerers; the hosted web reaches parents. Product and Abhishek should confirm the scope. |
 | C4 | Hosted demo on free tiers, $0 spend cap (A4, M-demo) | Demo mode with no accounts and no personal data. Host on a service whose terms allow it. Not Vercel Hobby. Real family data goes on a paid tier. | Section 9. |
 | C5 | MIT for code and content (A3) | **DECIDED:** Apache-2.0 for code, assets and hobby content. Update the PRD assumption. | Section 14. |
-| C6 | Scheduler tick every minute, optional `/api/jobs/tick` (US-19) | Keep the contract. Note Vercel Hobby cron runs once a day. | [Vercel cron docs](https://vercel.com/docs/cron-jobs/usage-and-pricing): Hobby is daily with up to ±59 min precision; per-minute needs Pro. |
+| C6 | Scheduler tick every minute, optional `/api/jobs/tick` (US-19) | Keep the idempotent `tick` contract. The hosted web and the hosted Telegram buddy call it from a Convex cron (M12, M15). Self-host uses an in-process timer. The skill uses the host's cron. | Section 5.3. Vercel Hobby cron is daily ([docs](https://vercel.com/docs/cron-jobs/usage-and-pricing)); the product tick does not depend on it. |
 | C7 | PR-11: demo banner says free-tier model terms "may allow" training | Rephrase: "The free Gemini tier **does** use inputs to improve Google products. We use the paid tier, or none." | Section 9.2. |
 | C8 | Email as a fallback channel (mvp-scope) | Fine, but SMTP is friction for the 10-minute quickstart. Make it optional and off by default. | Self-host simplicity. |
 | C9 | OSS-1: copyright holder "Circuit Studio AI Inc." | **DECIDED:** Circuit Studio AI Inc. `SECURITY.md` contact: contact@circuitstudio.ca. | Section 16. |
 | C10 | A6 requires an IP check | Dropped: Abhishek confirmed his OpenTable agreement allows external projects. Nothing is public until he gives the go. | Chief of Staff update. |
 | C11 | PRD layout uses `lib/*` inside one app | Monorepo: `packages/core`, `apps/web`, `apps/bot`, `skill/`, `mcp/`. | Section 13.3. |
-| C12 | Phases A to F build a web app first | Add a phase G (skill and MCP). Order: core, bot, skill, hosted OAuth MCP, then directory listings. | Section 3.4. |
-| C13 | Payments are out of scope for the MVP (mvp-scope) | Keep them out of v0.1. Billing on our own site is a later layer, used when we list in ChatGPT or sell a hosted plan. | YT-1b and section 7.4. |
+| C12 | Older phases built a web app first, and an earlier draft of this doc put the skill and the bot before the hosted app | **DECIDED (D32):** milestones M0 to M31. Order: core (M0 to M9), hosted web (M10 to M12), Telegram and the paid tier (M13 to M17), skill (M18 to M21). Remote MCP is v0.2 (M25 to M28). | Section 3.4. The primary goal is D26. |
+| C13 | Payments are out of scope for the MVP (older mvp-scope) | **Amended by D28.** v0.1 includes the earliest viable paid tier, sold on our own site. Price and scope are proposals in PRD section 3.4, not decisions. No billing inside ChatGPT or Claude. | D28 and section 7.4. |
 | C14 | YT-1b says a ChatGPT app "must offer a local-supply tool ChatGPT cannot do alone, such as Toronto recreation and library listings" | Do **not** bring the Toronto catalogue back only to satisfy a directory rule. Product already dropped Toronto defaults. The distinctive work is the Sunday Card, shrink, and our hobby library. Whether OpenAI accepts that as "not natively supported" is **unverified** until we try, with Abhishek's go. | YT-1b section 6 vs mvp-scope. |
-| C15 | Hosted demo on free tiers, \$0 cap (A4) vs a paid budget | **DECIDED:** paid hosting cap is US\$100/month total, covering hosting, a paid Gemini key and Postgres. No spend until Abhishek does the sign-ups. Telegram first, WhatsApp later. | Section 20. |
+| C15 | Hosted demo on free tiers, \$0 cap (A4) vs a paid budget | **DECIDED:** the paid hosting cap is US\$100/month total (D7, D31), covering the web host, Convex and an optional paid Gemini key. Use Convex paid plans as needed (section 20). No spend until Abhishek does the sign-ups. Telegram first, WhatsApp later. | Section 20. |
 
 PRD sections I reviewed for Product (8, 10, 12): section 8 is sound. Section 10 changes as C1, C2, C11. Section 12 (security) is good; I add the supply-chain rules (section 8) and a Telegram webhook note for hosted (section 6).
 
 ---
 
-## 3. Recommended shape: skill-first with a shared core
+## 3. Recommended shape: one shared core, hosted first
 
 ### 3.1 The picture
 
@@ -177,26 +178,25 @@ PRD sections I reviewed for Product (8, 10, 12): section 8 is sound. Section 10 
             |  core  (TypeScript, no host or framework)          |
             |  library, card selection, shrink, check-in,        |
             |  explicit-save notes, nudge rules, export/delete   |
-            |  interfaces: Store, Clock, Scheduler, Notifier,    |
-            |              ModelProvider                          |
+            |  one Store interface, plus Clock, Scheduler,       |
+            |  Notifier, ModelProvider                           |
             +----------------------+-----------------------------+
                                    |
-                    one MCP server package, two modes
+                 one Store interface, two backends (D29)
                                    |
          +-------------------------+--------------------------+
          |                                                    |
-  Mode A: self-host                                  Mode B: hosted
-  stdio, or local HTTP                               Streamable HTTP
-  no OAuth, or a simple token                        OAuth 2.1, PRM, CIMD
-  SQLite, single tenant                              Postgres, multi-tenant
+  SQLite                                         Convex
+  self-host and the skill                        every hosted part
+  local file, single tenant                      schema, queries, mutations
+                                                 multi-tenant
          |                                                    |
-  SKILL.md + OpenClaw /                          Claude directory,
-  Hermes / nanobot                               later ChatGPT plugin,
-  Telegram bot (in-process                       Telegram webhook
-  or local MCP)                                  (first-party client),
-                                                 optional remote skill
-                                                 clients, web/PWA,
-                                                 billing on our site later
+  skill (stdio MCP, M18-M21)                     hosted web (Next.js shell,
+  self-host Telegram bot                         M10-M12)
+  (polling, M13-M14)                             hosted Telegram buddy
+                                                 (HTTP action and cron, M15)
+                                                 remote MCP later (M25-M28),
+                                                 on the same deployment
 ```
 
 ### 3.2 Where I agree and disagree with Market Research (YT-1 and YT-1b)
@@ -222,7 +222,7 @@ YT-1 verdict: "Pivot: go open-source, but as a skill pack plus a small reference
 
 - One MCP server can serve the OSS skill (when pointed at a server), the Telegram bot, a Claude directory connector, and later a ChatGPT plugin. That matches the MCP authorization model and both directories' "remote HTTPS MCP" path (section 7).
 - Keep the open core runnable without the hosted OAuth path. The MCP spec itself says authorization is optional, and stdio transports should take credentials from the environment, not from OAuth ([MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)).
-- Ship the skill and Telegram bot first. Build the remote OAuth mode before any directory submission. Any listing needs Abhishek's go.
+- Build order is core, then the hosted web app, then Telegram, then the skill (D32, section 3.4). Build the remote OAuth mode (M25 to M28) before any directory submission. Any listing needs Abhishek's go.
 - Claude first: its submission rules are public and detailed, and the directory is not a store ([submission](https://claude.com/docs/connectors/building/submission), [policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy)).
 - Billing on our own site, never inside ChatGPT. OpenAI's plugin guidelines ban selling digital goods and subscriptions in the plugin, and allow a user to sign in to an existing paid account without promoting upgrades ([plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines) section 5.1). Claude publishes no checkout or payout program in the directory policy I read.
 - Explicit-save-only memory. Claude's policy 1.G forbids querying Claude's memory or chat history, and forbids persistently storing conversation content to build profiles or change Claude's behaviour across sessions. Policy 1.E forbids collecting extraneous conversation data, even for logging. OpenAI's guidelines say not to request or reconstruct full conversation histories ([6.4](https://developers.openai.com/plugins/plugin-guidelines)). That is also the right privacy design for a family product.
@@ -232,7 +232,7 @@ YT-1 verdict: "Pivot: go open-source, but as a skill pack plus a small reference
 
 1. **The core is not the MCP server.** The core is still domain logic. The MCP server is a door. Designing "the core as one remote MCP server" would make OAuth and multi-tenancy mandatory for self-hosters. That fights the 10-minute Compose path. Two modes, one package (section 7.1).
 2. **Do not restore a Toronto catalogue** only so a ChatGPT plugin can claim a "local-supply tool" (C14). I have not verified whether the Sunday Card method alone meets OpenAI's "not natively supported" rule ([guidelines 1.1.a](https://developers.openai.com/plugins/plugin-guidelines)).
-3. **Payments stay out of v0.1.** Product already parked them. An account on our site that a ChatGPT user can sign into can come later. Do not build Stripe into the first hosted MCP.
+3. **The paid tier is in v0.1, on our site only (D28).** Price, scope and the billing provider are proposals in PRD section 3.4. An account is created only after the first card. Do not put checkout, pricing or upgrade prompts inside ChatGPT or Claude, and do not build billing into the first remote MCP.
 4. **Dynamic Client Registration is deprecated** in MCP protocol version `2026-07-28`. New work should prefer Client ID Metadata Documents, and keep DCR only as a fallback ([spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)). Claude still supports DCR by default, but tells high-traffic directory servers to prefer CIMD or Anthropic-held credentials, because DCR can register a new client on every fresh connection ([Claude auth](https://claude.com/docs/connectors/building/authentication)).
 5. **The Telegram bot is a first-party client.** On self-host it talks to the core in-process, or to local stdio/HTTP MCP, with no user OAuth. On hosted it uses a service credential we issue, not a browser OAuth dance on every message.
 6. **Directory listings are not launch-blocking.** They need a privacy policy URL, a test account, tool annotations, a paid Claude plan to submit, and OpenAI org verification for ChatGPT. Treat them as a later phase.
@@ -241,26 +241,27 @@ YT-1 verdict: "Pivot: go open-source, but as a skill pack plus a small reference
 
 | Piece | What it is | Runs where |
 | --- | --- | --- |
-| `core` | Pure TypeScript domain logic. No HTTP, no Telegram, no Next.js. | Anywhere Node runs |
-| Stores | `store-sqlite` (local) and `store-postgres` (app, hosted). One contract test suite. | Local file or Compose or hosted |
-| `llm` | Provider interface: `gemini`, `openrouter`, `ollama`, `mock`. Wording and optional re-rank only. | Same |
-| `mcp` | One MCP server package, two modes (section 7.1). Same tools (4.3). | Local: stdio or HTTP. Hosted: Streamable HTTP with OAuth. |
-| `skill` | `skills/your-turn/SKILL.md`, a self-contained instruction file. | Inside the host |
-| `apps/bot` | Telegram reference bot. | Self-host container or hosted |
-| `apps/web` | Next.js PWA, first-run flow, demo mode, hosted shell. | Self-host or hosted |
+| `core` | Pure TypeScript domain logic. No HTTP, no Telegram, no Next.js. Web-standard APIs only, so the same code can run in Node and inside Convex functions (PRD A10). The M2 spike tests that. | Node for SQLite. Convex functions for hosted. |
+| Stores | One `Store` interface. Two backends: `store-sqlite` (self-host and the skill) and `store-convex` (every hosted part). One contract test suite. | Local file, or the Convex deployment |
+| `convex/` | Hosted schema, queries, mutations, auth, scheduled functions, crons and HTTP actions. Described in section 5. No vendor SDK inside `core`. | Hosted only |
+| `llm` | Provider interface: `gemini`, `openrouter`, `ollama`, `mock`. Wording and optional re-rank only. | Same process as the caller. Optional, and later than v0.1 (M31). |
+| `mcp` | One MCP server package, two modes (section 7.1). Same tools (section 4.3). | Local: stdio or HTTP, from M9. Hosted remote: Streamable HTTP with OAuth, M25 to M28. |
+| `skill` | `skill/joyslip/SKILL.md`, a self-contained instruction file. No scripts. | Inside the host. M18 to M21. |
+| `apps/bot` | Telegram bot. Self-host uses long polling and SQLite. The hosted buddy reuses the handlers. | Self-host container (M13, M14). Hosted webhook on Convex (M15). |
+| `apps/web` | Next.js shell on Convex: first run, the card, demo mode, and later the account pages. No product logic in the shell. | Hosted web, M10 to M12. |
 
 ### 3.4 Build order
 
-1. `core` plus the hobby library (the Sunday Card works from the command line with no AI).
-2. SQLite and Postgres stores with a shared contract test.
-3. Telegram reference bot (self-host).
-4. MCP server in **Mode A** (stdio / local HTTP) and the skill.
-5. Web/PWA shell and a simple hosted path (demo, Telegram webhook).
-6. MCP server **Mode B** (OAuth, Postgres, multi-tenant), once we are ready to list.
-7. Claude directory submission, then a ChatGPT plugin, each with Abhishek's go. Billing on our site sits here, not earlier.
-8. Demo hardening and the opt-in ping can run in parallel with 5.
+PRD v1.4 numbers the milestones M0 to M31 (D32). The order is core, then the hosted web app, then Telegram, then the skill. Hosted parts use Convex (D29). v0.1 is M0 to M24. The hosted launch with the paid tier can go live at M17. The open-source v0.1.0 tag waits for M24. v0.2 is M25 to M28 (Claude). v0.3 is M29 to M30 (ChatGPT and listings). LATER is M31.
 
-Why this order: steps 1 to 4 are cheap, testable, and need no hosting spend. Step 5 is where money and terms start. Steps 6 and 7 need a privacy policy, an authorization server, and legal review (Q13). Paid accounts are set up only by Abhishek, under the US$100/month cap (section 20).
+1. **Core (M0 to M9).** Repo seed, the monorepo, and the `Store` spike (M2: the SQLite adapter, the Convex adapter, and one contract suite). Then tools, the library, card behaviour, export and delete, `due` and `ack`, and the stdio MCP server.
+2. **Hosted web (M10 to M12).** The first card with no account, check-in, shelf, settings, the no-data demo, then a gated deploy. Convex holds the anonymous session and the data.
+3. **Telegram and the paid tier (M13 to M17).** The self-host bot on SQLite (M13, M14). The hosted buddy (M15: the webhook and the weekly tick on Convex). Accounts and billing on our own site (M16). The gated hosted launch (M17).
+4. **Skill (M18 to M21).** `SKILL.md` and the three host checks. SQLite and the local MCP server. This is secondary to the first dollar (D26, D28).
+5. **Content, telemetry and launch readiness (M22 to M24).** Then the v0.1.0 tag, still with a human go.
+6. **Later.** Remote MCP on the same Convex deployment (M25 to M28), then ChatGPT and listings (M29 to M30), then the optional model layer (M31).
+
+Why this order: D26 wants the first paying non-developer parents as fast as safely possible. The hosted web app and the hosted Telegram buddy are that path (D28). Anything that spends money waits for Abhishek, inside the US$100/month cap (D7, D31, section 20). Directory listings still need a privacy policy, an authorization server and legal review (Q13).
 
 ---
 
@@ -331,14 +332,16 @@ No shell, no file access outside the data folder, no network except what the use
 
 ### 5.2 State store
 
-| Option | Good | Bad | Use for |
-| --- | --- | --- | --- |
-| SQLite file | Zero setup, one file, easy backup, easy delete | One writer | Skill/MCP, single-family bot |
-| Postgres | Multi-user, backups, matches PRD | Needs a server | Compose app, hosted |
-| Both behind one `Store` interface | Same domain tests on both | Two adapters to keep in step | **Recommended** |
+There is one `Store` interface and two backends (D29). The domain code calls the interface. It does not know which backend is behind it. A shared contract test runs the same cases on both adapters. The M2 spike is the first build task: it records the cost of two adapters and whether `core` runs in both places (PRD A10). If the spike fails, stop and ask Abhishek.
 
-- Drizzle ORM (Apache-2.0) supports both Postgres and SQLite. The two schemas still need to be kept in step by a contract test. I did not prototype it. A spike should confirm the cost (Q10). An alternative to evaluate is an embedded Postgres in WASM so there is one schema. **Unverified.**
-- Authorization is app-level. Every query is scoped by `profile_id` (PRD PR-1). No RLS tied to Supabase.
+| Backend | What it is, conceptually | Use for |
+| --- | --- | --- |
+| SQLite file | One local file. The adapter is chosen in the M2 spike. Easy to back up and to delete with the file. | Self-host bot and the skill. Single tenant. |
+| Convex | A hosted schema, with queries and mutations. Rules such as one card per period live in the mutations, so they match the SQLite constraints. The adapter wraps the database handle a Convex function already has. `core` uses Web-standard APIs only, and every `Store` call is async. | Every hosted part: the web app, the Telegram buddy, and hosted storage. Multi-tenant. |
+| One `Store` interface | The same domain tests on both adapters. `joyslip_export` works on both, so a user's data can leave. | **This is the design.** |
+
+- There is no Postgres adapter, and no second hosted database (D29, D30).
+- Authorization is an access check inside the function that reads or writes. Every call is scoped by `profile_id`, and on the hosted path also by the tenant (section 7.5). The old v1 design tied row checks to Supabase `auth.uid()`. We do not do that.
 
 ### 5.3 Scheduling contract
 
@@ -349,21 +352,21 @@ The contract is one idempotent function: `tick(now)`.
 - Quiet hours and the weekly cap are checked in `tick`, not in the caller.
 - **Who calls `tick`:**
 
-| Surface | Caller |
-| --- | --- |
-| Skill/MCP | The host's own scheduler calls `joyslip_due` (all three hosts have cron) |
-| Self-host bot | An in-process timer, once a minute, plus `GET /api/jobs/tick` with `CRON_SECRET` |
-| Hosted | Vercel Cron (per-minute needs Pro), or an external trigger such as a Cloudflare Worker cron (the free Workers plan allows 5 cron triggers per account, [limits](https://developers.cloudflare.com/workers/platform/limits/)). Minimum interval **unverified**. |
+| Surface | Caller | Milestone |
+| --- | --- | --- |
+| Skill/MCP | The host's own scheduler calls `joyslip_due` (all three hosts have cron) | M18 to M21 |
+| Self-host bot | An in-process timer, once a minute | M14 |
+| Hosted web and hosted Telegram buddy | A Convex cron calls the same `tick`. Scheduled functions are part of the Convex plan, so there is no separate tick host and no external cron service. | M12, M15 |
 
-- Single runner: a Postgres advisory lock (PRD 12.4), or a lock row in SQLite.
-- For a weekly card at a user's local time, an hourly tick is enough. A daily tick (Vercel Hobby) is not.
+- Single runner, conceptually: the outbox key makes a repeat harmless. SQLite uses a lock row so two local timers cannot both send. On Convex, the cron and the mutation that writes the outbox are the equivalent. Do not add a Postgres advisory lock.
+- For a weekly card at a user's local time, a tick finer than the card-time step is enough. The hosted cron converts UTC to each user's local time. Circuit Dev picks the interval in the spike. A daily tick is not enough.
 
 ---
 
 ## 6. (c) The Telegram reference bot
 
 - **Library:** [grammY](https://grammy.dev/) (MIT).
-- **Modes:** long polling by default (no public URL, no open port); webhook for hosted. Telegram does not allow `getUpdates` while a webhook is set ([bot FAQ](https://core.telegram.org/bots/faq)). A serverless host cannot keep a long poll open, so hosted uses the webhook. This answers Product's question about the advisory lock: the lock matters for self-host polling, not for the hosted webhook.
+- **Modes:** long polling by default (no public URL, no open port) for the self-host bot; a webhook for the hosted buddy. Telegram does not allow `getUpdates` while a webhook is set ([bot FAQ](https://core.telegram.org/bots/faq)). A serverless host cannot keep a long poll open, so the hosted buddy receives updates through a Convex HTTP action on the deployment (M15). The action checks the secret header. Circuit Dev confirms that the grammY handler can run there. The SQLite lock row matters for self-host polling. The hosted path relies on the outbox key inside the mutation.
 - **Limits** (same FAQ): about 1 message per second per chat, about 30 per second for broadcasts. Our cap of 3 messages per week is far under both.
 - **Pairing (PRD US-16):** the web app or the CLI shows a one-time 8-character code, valid 15 minutes, single use. The user opens `https://t.me/<bot>?start=<code>`. The bot stores only the numeric chat id. Pairing friction is one tap and one "Start". Whether bots can message a user first without a Start is **unverified**. The design does not need it.
 - **Behaviour:** inline buttons "I'm in / Swap / Not this week". Free text gets fixed command help with no model call. `/stop` unlinks. A blocked bot marks the channel disabled.
@@ -385,22 +388,24 @@ The contract is one idempotent function: `tick(now)`.
 
 ## 7. (d) The hosted no-install path
 
-**Goal:** a parent taps a link, gets a card, pairs Telegram, and installs nothing.
+**Goal:** a parent taps a link, gets a card, and installs nothing. The hosted web app is the free proof of value (D28). The hosted Telegram buddy is the proposed paid tier, sold on our own site.
 
-What it needs: web app (first run, demo mode), Telegram webhook, Postgres, a tick trigger, a model key (optional).
+What it needs: the Next.js shell, Convex for data, auth and scheduling, the Telegram webhook, and a model key only if we turn the model on (optional, M31).
 
-| Part | Default I recommend | Why | Behind an adapter |
+| Part | Default | Why | Where it lives |
 | --- | --- | --- | --- |
-| Web host | Vercel **on a paid plan**, only with Abhishek's go | Next.js fits, previews are free to use | Yes. Dockerfile is the exit. |
-| Database | Plain Postgres. Supabase is fine as a **paid** Postgres, or any Postgres | We do not want Supabase Auth or RLS | Yes. Drizzle + `DATABASE_URL`. |
-| Model | Gemini, **paid tier only** | Cheap, good enough for wording | Yes. `MODEL_PROVIDER`. |
-| Tick | Vercel Cron (Pro) or a Cloudflare cron | Hobby cron is daily only | Yes. `GET /api/jobs/tick` with `CRON_SECRET`. |
-| Telegram | Webhook | Serverless | Yes |
-| Auth | Random session id, hash stored (PRD 12.1). No auth library in the MVP. | Less to attack | Add Better Auth later |
+| Web host | Vercel **on a paid plan**, only with Abhishek's go | Next.js fits. Previews are usable before the paid plan. | The shell only. A Dockerfile is the exit. |
+| Backend | **Convex** for every hosted part (D29) | One place for the schema, queries, mutations, auth, scheduled functions and the Telegram HTTP action. No separate database, scheduler or webhook host. | `convex/` and `store-convex`, behind the `Store` interface |
+| Model | Gemini, **paid tier only**, and off in v0.1 unless Abhishek turns it on | Cheap, good enough for wording | Provider interface. M31. |
+| Tick | A Convex cron | Included in the Convex plan. No external tick trigger. | Scheduled function, M12 and M15 |
+| Telegram | Webhook as a Convex HTTP action | The hosted path cannot long-poll | M15 |
+| Auth | Anonymous session first: a random id, hash stored. The account is created only after the first card. Access checks live in the Convex functions. | No sign-up wall before the first card (D33). Less to attack. | Hosted functions. The sign-in method is proposal DP7, not a decision. |
 
-**Free-demo option that is allowed by terms:** a **no-data demo mode** (canned cards, no accounts, no notes saved). It collects nothing, so the family-data concerns fall away. It can run where the terms allow commercial use (section 9.1).
+**Billing note.** Use Convex paid plans as needed. Start on the free or Starter plan for development and the no-data demo. Move to a paid plan (for example Professional) before any real family data or commercial launch. Professional is the planning figure in PRD section 3.3. The US$100/month cap still covers every hosted service combined (D7, D31, section 20).
 
-**Anonymous first, account later (Product Q7):** the anonymous session is a random id (cookie). Telegram pairing is itself a cross-device identity. If a real account is added later, [Better Auth's anonymous plugin](https://better-auth.com/docs/plugins/anonymous) has an `onLinkAccount` hook for moving anonymous data. Better Auth is MIT, joined Vercel in July 2026, and maintains Auth.js ([post](https://better-auth.com/blog/better-auth-joins-vercel), [Auth.js](https://better-auth.com/blog/authjs-joins-better-auth)). Not needed for v0.1.
+**No-data demo:** canned cards, no accounts, no notes saved. It collects nothing, so the family-data concerns fall away. It can run on the free or Starter deployment. Real family data waits for the paid Convex plan and for the gates in PRD section 14.
+
+**Anonymous first, account at M16:** the anonymous session is a random id. Telegram pairing is a cross-device link for the paid buddy. Linking that session to an account is part of M16. Which library does the email link on Convex is Circuit Dev's call against proposal DP7. Do not treat a specific auth product as decided.
 
 
 ### 7.1 Two modes, one MCP package
@@ -411,12 +416,12 @@ The same server package runs in two modes. The domain logic does not change.
 | --- | --- | --- |
 | Transport | stdio (default), or local HTTP | Remote Streamable HTTP over HTTPS |
 | Auth | None, or a simple shared token from the environment (`MCP_TOKEN`). The [MCP spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) says authorization is optional, and stdio transports SHOULD NOT follow the OAuth flow: they take credentials from the environment. | OAuth 2.1. The MCP server is a resource server. An authorization server issues tokens. Clients (Claude, ChatGPT, a remote skill host) are OAuth clients. |
-| Store | SQLite, one family or a few profiles | Postgres, multi-tenant |
-| Who calls it | OpenClaw, Hermes, nanobot, and the Telegram bot on the same machine | Claude directory users, later ChatGPT plugin users, the hosted Telegram webhook (first-party), the web app, optional remote skill clients |
-| Scheduler | Host cron calls `joyslip_due`, or the local timer | Our `tick` (`GET /api/jobs/tick` with `CRON_SECRET`). Directory clients do not call `joyslip_due`. |
+| Store | SQLite, one family or a few profiles. The `Store` interface. | The same `Store` interface, Convex backend, multi-tenant |
+| Who calls it | OpenClaw, Hermes, nanobot, and the self-host Telegram bot on the same machine | Claude directory users, later ChatGPT plugin users, and optional remote skill clients. The hosted web app and the hosted Telegram buddy are first-party clients of Convex from v0.1. They do not wait for Mode B. |
+| Scheduler | Host cron calls `joyslip_due`, or the local timer | Directory clients do not call `joyslip_due`. The hosted tick is the Convex cron from M12 and M15. |
 | Spend | The operator's machine | Under the US$100/month cap (section 20) |
 
-Mode A is the OSS default and ships first. Mode B is added before any directory listing.
+Mode A ships with the core (M9) and the skill (M18 to M21). The hosted web app and the hosted Telegram buddy ship earlier, on Convex, without the remote OAuth server (M10 to M17). Mode B is added on that same Convex deployment before any directory listing (M25 to M28).
 
 ### 7.2 Current MCP authorization spec (verified 5 Dec 2026)
 
@@ -455,15 +460,15 @@ OpenAI now lists these as **plugins** that can include an MCP server, skills, or
 - **Auth:** custom OAuth 2.1 that conforms to the MCP authorization spec: Protected Resource Metadata, authorization-server discovery, PKCE, echoing the `resource` parameter, CIMD or DCR or a predefined client ([Authentication](https://developers.openai.com/plugins/build/auth)). API-key and bearer-token flows are not the directory path.
 - **Commerce and in-app billing (guidelines section 5.1, read on the official page):** "Currently, plugins may conduct commerce only for physical goods. Selling digital products or services—including subscriptions, digital content, tokens, or credits—is not allowed, whether offered directly or indirectly (for example, through freemium upsells)." Users may sign in to an **existing** paid account and use features already included. Plugins must not display subscription plans, initiate new subscriptions, or promote upgrades. They may explain that a feature needs a different plan and may link to an informational page, but must not link to checkout or a page that starts an upgrade. Listings must not advertise pricing, subscriptions, free trials, discounts or promotions (1.3). Plugins must not serve ads (5.4).
 - **Checkout:** external checkout on the developer's own domain is the recommended and generally available path. Current approval is limited to physical goods. In-app checkout with the ChatGPT payment sheet is a private beta for select marketplace partners ([monetization](https://developers.openai.com/plugins/build/monetization)).
-- **What this means for us:** sell any hosted plan on our own site, later. The ChatGPT plugin only signs the user in and unlocks what that account already includes. No upgrade UI, no checkout link, no pricing in the listing. Payments stay out of v0.1.
+- **What this means for us:** sell the hosted plan on our own site, in v0.1 (D28, M16). The ChatGPT plugin, when it exists, only signs the user in and unlocks what that account already includes. No upgrade UI, no checkout link, no pricing in the listing.
 
 ### 7.5 Tenant isolation and token scopes
 
-**Tenant isolation (Mode B):**
+**Tenant isolation (hosted, from M10; OAuth tokens from M25):**
 
-- Every row carries a `tenant_id` (an account) and a `profile_id`. The access token's subject maps to one tenant. Every query is scoped to that tenant. A test must prove a tenant cannot read another tenant's rows (extend PRD PR-1).
-- App-level scoping is the primary control. Postgres row-level security on `tenant_id` is a useful second layer, and it is not the old Supabase `auth.uid()` design.
-- Validate the token: issuer, expiry, signature, and **audience** equal to this MCP resource (RFC 8707). Reject tokens issued for another resource.
+- Every hosted record carries a tenant (an account, once one exists) and a `profile_id`. The caller's identity maps to one tenant. Queries and mutations check that identity before they read or write. A test must prove one profile or tenant cannot read another's rows.
+- Those access checks are the control. They live in the Convex functions. There is no database row-security policy, and nothing calls Supabase `auth.uid()`. The same `profile_id` scope applies in the SQLite adapter, where there is one tenant.
+- When Mode B exists, also validate the token: issuer, expiry, signature, and **audience** equal to this MCP resource (RFC 8707). Reject tokens issued for another resource.
 - Rate limits per tenant. No shared static credential for directory users.
 - `joyslip_due` and the Telegram webhook use a first-party service credential, not a user's Claude or ChatGPT token.
 - Later, optional per-tenant encryption keys. Not in v0.1.
@@ -557,7 +562,7 @@ Checked on 2026-12-05. Not legal advice. Terms change, so re-read before relying
 | Host | What the terms say | Company-owned public demo? | Source |
 | --- | --- | --- | --- |
 | **Vercel Hobby** | ToS section 4: "You shall only use the Services under a Hobby plan for your personal or non-commercial use." Section 3: "if you are on a Hobby plan or trial Pro plan, you agree that we may use Your Content to train our artificial intelligence ... models, and we may share Your Content with third parties" for their products. On a paid Pro plan, model training is "not enabled by default". Hobby cron: once a day. Vercel can pause a Hobby team that goes over limits. | **No, as written.** A company account running a public product is not "personal or non-commercial". And Hobby content can be used for AI training, which rules out real family data. | [Terms](https://vercel.com/legal/terms), [Hobby plan](https://vercel.com/docs/plans/hobby), [fair use](https://vercel.com/docs/limits/fair-use-guidelines), [cron](https://vercel.com/docs/cron-jobs/usage-and-pricing) |
-| **Supabase Free** | The terms page I read has no non-commercial clause for Free. Free: 2 active projects, 500 MB database, paused after 1 week of inactivity, **no automatic backups**. Supabase's own FAQ says to upgrade "if your side project becomes popular or users start relying on it". | **Allowed by the terms I found, but a poor fit.** Fine for synthetic data. Not for real family data (no backups, pauses). I did not find an explicit "commercial use" sentence, so confirm with Supabase if we rely on it. | [Pricing](https://supabase.com/pricing), [pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [FAQ](https://supabase.com/kb/faqs/platform/free-postgres-for-side-projects), [terms](https://supabase.com/terms) |
+| **Supabase Free** (researched 5 Dec 2026, **not used**) | The terms page I read has no non-commercial clause for Free. Free: 2 active projects, 500 MB database, paused after 1 week of inactivity, **no automatic backups**. Supabase's own FAQ says to upgrade "if your side project becomes popular or users start relying on it". | **Not a candidate (D30).** No Supabase service is used. The row stays so the 5 Dec reading is not lost. | [Pricing](https://supabase.com/pricing), [pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [FAQ](https://supabase.com/kb/faqs/platform/free-postgres-for-side-projects), [terms](https://supabase.com/terms) |
 | **Cloudflare (Workers, Pages) Free** | Self-Serve agreement section 2.2.1 lists restrictions. None is "non-commercial only". One restriction: no processing or collecting credit-card data on a property using Free Services (h). Free Services can be ended "in our sole discretion". Workers Free: 100,000 requests/day, 10 ms CPU per call, 5 cron triggers. A third-party review notes the $0 CDN plan page says "personal or hobby projects that aren't business-critical". | **Looks allowed** for a no-data demo. Our Node/Next stack does not run on Workers without adapting. | [Agreement](https://www.cloudflare.com/terms/), [limits](https://developers.cloudflare.com/workers/platform/limits/), [review](https://convika.com/compare/cloudflare-pages-commercial-use/) (secondary source) |
 | **Fly.io Free** | The free plan is "for your personal organization", 1 member, up to 3 Machines. $1 credit (7 days) without a card, $5/month with a card. **When the $5 is used up, the org moves to Pay As You Go and the whole month is billed from the first cent.** | Commercial use is **not addressed** on the page I read (unverified; read the main ToS). The auto-upgrade to paid breaks a hard $0 cap. | [Fly free plan](https://docs.fly.io/about/free-plan) |
 | **Render Free** | "Do not use them for production applications." Web services spin down after 15 minutes idle (about 1 minute to wake). Filesystem is ephemeral. Free Postgres expires after 30 days. | **Discouraged.** A sleeping bot and an expiring database do not suit this app. | [Render free](https://render.com/docs/free) |
@@ -566,8 +571,8 @@ Checked on 2026-12-05. Not legal advice. Terms change, so re-read before relying
 **What I conclude (inference):**
 
 1. The live `your-turn-three.vercel.app` project is on a Vercel Hobby team that Circuit Studio AI controls. Against the text above, that is likely outside Hobby terms, and Hobby content can be used for training. It holds no family data today. I recommend Abhishek decide whether to keep, move or take it down. I changed nothing.
-2. A company-owned **public demo with real family data is not possible on any free tier above**.
-3. A **no-data demo** can run free on Cloudflare. Everything that stores family data goes on a paid plan with a spend cap.
+2. A company-owned **public demo with real family data is not placed on the free tiers in the table above**.
+3. A **no-data demo** can run on Convex Free or Starter. Real family data, and any commercial launch, move to a paid Convex plan (for example Professional) inside the US$100/month cap (section 20). Supabase is not that plan (D30).
 4. Any spend (Vercel Pro is $20 a month per the [pricing page](https://vercel.com/pricing); the Hobby page lists developer seats at $20 per user per month) needs Abhishek's explicit go. I did not start anything.
 
 ### 9.2 Model APIs: do free tiers train on inputs?
@@ -620,9 +625,9 @@ See section 7.6 for the full rule and how it affects shrink, the weekly cap, exp
 
 ### 10.4 Self-host vs hosted: one codebase
 
-- Same `core`, same MCP package, same container image, two modes (section 7.1). Self-host: `docker compose up` with the app and Postgres (PRD US-25), or `npx` with SQLite, MCP over stdio or local HTTP, no OAuth. Hosted: Streamable HTTP, OAuth 2.1, Postgres, multi-tenant, on a paid host under the US$100/month cap (section 20).
-- Self-hosted Supabase is the wrong tool for this. It needs at least 4 GB RAM and 2 cores, is community-supported, and has no managed backups ([docs](https://supabase.com/docs/guides/self-hosting)). Plain Postgres in Compose is lighter.
-- Workflow engines: the Vercel Workflow SDK's [Postgres world](https://workflow-sdk.dev/worlds/postgres) is a reference implementation, "not optimized for scale, speed or security", needs a long-lived process, and is not compatible with Vercel deployments. My Nov 2026 Page leaned on Vercel Workflows. **I now disagree with that**: an idempotent `tick` is enough for weekly nudges. `pg-boss` (MIT, Postgres queue) is a fallback if we outgrow it.
+- Same `core`, same `Store` interface, same MCP package (section 7.1). Self-host and the skill: `docker compose up` or a local Node install, SQLite, MCP over stdio or local HTTP, no OAuth. Users on those paths never need Convex. Hosted: the Next.js shell plus Convex for data, auth and scheduling, multi-tenant, under the US$100/month cap (D7, D31, section 20). The remote OAuth MCP server is the same Convex deployment, later (M25 to M28).
+- Supabase, including a self-hosted Supabase, is not used (D30). There is no Postgres service in Compose.
+- Scheduling stays the idempotent `tick` in section 5.3. A workflow engine is not part of the design. The hosted caller is a Convex cron. The self-host caller is the in-process timer.
 
 ### 10.5 Security and privacy for family and kid data
 
@@ -639,16 +644,16 @@ See section 7.6 for the full rule and how it affects shrink, the weekly cap, exp
 
 ---
 
-## 11. Our defaults: Gemini, Vercel, Supabase
+## 11. Our defaults: Gemini, Vercel, Convex
 
 | Default | Where it fits | Where it does not | Recommendation |
 | --- | --- | --- | --- |
-| **Gemini via `GEMINI_API_KEY`** | Cheap, good wording, an adapter exists. | Free tier trains on inputs (9.2). Under-18 clause. Lock-in if prompts bake in its quirks. | **Default hosted provider, paid tier only, model `gemini-3.1-flash-lite`.** Behind the provider interface. Free key allowed for self-hosters with a warning. Under the US$100/month cap (section 20). |
-| **Vercel** | Great for Next.js and previews. | Hobby is non-commercial and trains on content (9.1). Hobby cron is daily. Serverless cannot long-poll. | **Default hosted web host: Pro, under the US$100/month cap (section 20).** Abhishek does the upgrade himself. Previews on Hobby are fine until then. Keep a Dockerfile as the exit. |
-| **Supabase** | Managed Postgres with a clear free tier. | Auth and RLS lock-in. Free plan pauses and has no backups. Self-hosting is heavy. | **Plain Postgres only.** No Supabase Auth, no `auth.uid()` RLS. **Supabase Pro** is the default paid host under the cap (section 20). Behind `DATABASE_URL`. |
-| **Cloudflare (new)** | Free cron trigger, free no-data demo. | Our stack does not run there as is. | Use for the demo and tick trigger if wanted. |
+| **Gemini via `GEMINI_API_KEY`** | Cheap, good wording, an adapter exists. | Free tier trains on inputs (9.2). Under-18 clause. Lock-in if prompts bake in its quirks. | **Default hosted provider, paid tier only, model `gemini-3.1-flash-lite`.** Behind the provider interface. Off unless Abhishek turns it on (M31). Free key allowed for self-hosters with a warning. Under the US$100/month cap (section 20). |
+| **Vercel** | Great for the Next.js shell and previews. | Hobby is non-commercial and trains on content (9.1). Serverless cannot long-poll. | **Default web host for the shell: Pro, under the US$100/month cap (section 20).** Abhishek does the upgrade himself. The shell holds no product logic. Keep a Dockerfile as the exit. |
+| **Convex** | Schema, queries, mutations, auth, scheduled functions, crons and HTTP actions for every hosted part (D29). | A skill user should not need an account on it. Free and Starter have no daily backups in the PRD's pricing notes. | **The hosted backend.** Use paid plans as needed. Start on Free or Starter. Move to a paid plan (for example Professional) before any real family data or commercial launch. Supabase is not used (D30). See section 20. |
+| **SQLite** | Zero setup, one file, easy delete. | Not the multi-tenant hosted store. | **The self-host and skill backend**, behind the same `Store` interface. |
 
-Lock-in controls: provider interface, `DATABASE_URL`, a Dockerfile, a plain HTTP `tick`, no vendor SDK inside `core`.
+Lock-in controls: the `Store` interface, `joyslip_export` on both backends, a Dockerfile, and no vendor SDK inside `core`.
 
 ---
 
@@ -677,13 +682,12 @@ Star counts are popularity, not quality or safety.
 | Google ADK Python / JS 2.5.0 | Apache-2.0 | 22.6k / 1.5k | Not needed. Gemini-centric. |
 | Pydantic AI 2.79.0 | MIT | 21.5k | Python. Not needed. |
 | Letta | Apache-2.0 | 25.7k, last push 2026-10-18 | Heavy memory server. Not needed for 280-character notes. |
-| eve (Vercel) 1.9.0 | Apache-2.0 | 6.2k, created 2026-06-16 | Has channels, cron, Postgres world. Young, and upgrades can strand running sessions ([docs](https://eve.dev/docs/guides/deployment/self-hosting)). Not now. |
+| eve (Vercel) 1.9.0 | Apache-2.0 | 6.2k, created 2026-06-16 | Has channels and cron. Young, and upgrades can strand running sessions ([docs](https://eve.dev/docs/guides/deployment/self-hosting)). Not now. |
 | Chat SDK `chat` 4.45.0 | MIT | n/a | Multi-platform adapters. We need one channel. grammY is smaller. |
 | grammY 1.48.0 | MIT | n/a | **Use** for Telegram. |
 | `@modelcontextprotocol/sdk` 1.32.2 | MIT | n/a | **Use** for the MCP server. |
-| Drizzle ORM 0.45.4 | Apache-2.0 | n/a | **Use** (PRD already does). |
-| `pg-boss` 12.41.0 | MIT | n/a | Fallback queue. |
-| Better Auth 1.7.29 | MIT | n/a | Later, if accounts arrive. |
+| Drizzle ORM 0.45.4 | Apache-2.0 | n/a | Optional for the SQLite adapter only. The M2 spike chooses the library. Not the hosted store. |
+| Better Auth 1.7.29 | MIT | n/a | A candidate only if Circuit Dev picks it for proposal DP7. Not decided. |
 
 Versions are the latest on npm or PyPI on 2026-12-05. Pin exact versions in the repo and re-check licenses at pin time.
 
@@ -698,14 +702,14 @@ Versions are the latest on npm or PyPI on 2026-12-05. Pin exact versions in the 
 | --- | --- |
 | License state | README ends "Private repository, all rights reserved." No LICENSE file. A public repo with no license is not open source. |
 | History exposure | Making a repo public exposes every branch and PR ref, not just `main`. Older commits and `refs/pull/1/head` hold the Maple/Billyard test names and agent co-author trailers (1.5). GitHub also makes Actions logs public and erases stars and watchers on a visibility change ([docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)). |
-| Copy and scope | Landing copy says "A gentle weekly buddy for Toronto parents" and "Household data stays private with Postgres RLS". The new product is for anyone, anywhere, with no RLS. |
+| Copy and scope | Landing copy says "A gentle weekly buddy for Toronto parents" and "Household data stays private with Postgres RLS". The new product is for anyone, anywhere. Access checks live in functions (section 7.5). |
 | History clarity | PR #1's merger is now confirmed (Abhishek, 5 Dec 2026). A clean first commit still avoids carrying Toronto/RLS copy, the old license line, and branch history into a public repo. |
 | Coupling | The schema, auth and docs assume Supabase. We drop that. |
 | Cost of fresh | Low. v1 is one squashed commit and about 9k lines, and most of it is Supabase-specific. We reuse tokens, copy and the PWA shell by copying files. |
 
 Reusing the old repo is no longer on the table. The checklist in section 19 is the gate before the new repo goes public, and flipping visibility still needs Abhishek's explicit go at that time.
 
-**Before the new repo goes public:** complete every item in section 19. The product name is Joyslip (Q15, PRD D22). A quick trademark check before public launch remains outstanding. The first 40 hobbies are reviewed for safety before v0.1.0 (PRD M12), which can follow the docs-only first commit.
+**Before the new repo goes public:** complete every item in section 19. The product name is Joyslip (Q15, PRD D22). A quick trademark check before public launch remains outstanding. Hobby safety review is gate HG-1. The library grows at M22, before the v0.1.0 tag at M24.
 
 ### 13.2 Governance and trademark
 
@@ -727,14 +731,15 @@ Reusing the old repo is no longer on the table. The checklist in section 19 is t
   CHANGELOG.md           semantic versions
   .env.example           every variable, comment, safe default (names only)
   Dockerfile  docker-compose.yml
-  packages/core/         domain logic, store/clock/scheduler/notifier/model interfaces
-  packages/store-sqlite/ packages/store-postgres/   adapters and contract tests
-  packages/llm/          provider adapters, prompt runner, tone check
-  packages/mcp/          MCP server, two modes (stdio / OAuth HTTP)
-  packages/auth/         hosted OAuth 2.1 authorization server (Mode B only)
-  apps/bot/              Telegram reference bot
-  apps/web/              Next.js shell: first run, demo mode, PWA; billing later
-  skill/your-turn/SKILL.md      the portable skill (no scripts)
+  packages/core/         domain logic and the Store, clock, scheduler, notifier and model interfaces
+  packages/store-sqlite/ adapter and contract tests (self-host and the skill)
+  packages/store-convex/ adapter and contract tests (every hosted part)
+  convex/                schema, queries, mutations, auth checks, crons, HTTP actions
+  packages/llm/          provider adapters, prompt runner, tone check (M31)
+  packages/mcp/          MCP server: stdio now (M9), HTTPS and OAuth later (M25)
+  apps/bot/              Telegram bot: self-host polling, handlers the hosted webhook reuses
+  apps/web/              Next.js shell on Convex: first run, card, demo, account pages
+  skill/joyslip/SKILL.md the portable skill (no scripts)
   skill/adapters/        openclaw.md, hermes.md, nanobot.md (config snippets, pinned install)
   content/hobbies/       one YAML per hobby (PRD 10.4)
   content/prompts/       versioned prompts with fixture tests
@@ -750,7 +755,7 @@ Reusing the old repo is no longer on the table. The checklist in section 19 is t
   docs/mcp-auth.md       OAuth, CIMD, scopes, Mode A vs B
   docs/directories.md    Claude and ChatGPT submission checklists
   docs/security-checklist.md  copy of section 19, kept in the repo
-  legacy/                v1 Supabase reference, kept out of the build
+  legacy/                v1 reference snapshot, kept out of the build
   .github/workflows/     CI, secret scan, skill lint, release with provenance
 ```
 
@@ -758,12 +763,12 @@ ADRs to write first (each about one page: context, decision, consequences):
 
 | ADR | Decision |
 | --- | --- |
-| 0001 | Skill-first shape with a shared core |
+| 0001 | One shared core. Hosted web and hosted Telegram first (D28, D32). The skill is a secondary channel. |
 | 0002 | No agent framework; AI SDK core only |
 | 0003 | Model returns ids and words only; template fallback always works |
-| 0004 | Two stores behind one interface (SQLite, Postgres) |
+| 0004 | One `Store` interface, two backends (SQLite and Convex) (D29) |
 | 0005 | Idempotent `tick` as the scheduling contract |
-| 0006 | Telegram: long polling self-host, webhook hosted |
+| 0006 | Telegram: long polling and SQLite for self-host. Convex HTTP action and cron for the hosted buddy (M15). |
 | 0007 | Anonymous session first on the web; Mode B adds OAuth 2.1 for the hosted MCP |
 | 0008 | Supply-chain rules (no scripts, pinned, provenance) |
 | 0009 | License, DCO and trademark policy |
@@ -787,7 +792,7 @@ Not legal advice. A lawyer should read the final choice.
 | --- | --- | --- | --- | --- |
 | In one line | Do almost anything, keep the notice | Same, plus an explicit patent grant | Share source of modified versions, including when they run as a network service ([choosealicense](https://choosealicense.com/licenses/agpl-3.0/)) | Open core; a separate commercial license for `ee/` |
 | Competitor hosts it | Allowed | Allowed | Allowed, but they must publish their changes | Allowed for the open part |
-| Adoption and contributors | Easiest | Easy; common in this stack (`ai`, Drizzle, Mastra core) | Some companies avoid AGPL; users of a skill may hesitate | Some contributors dislike the closed folder |
+| Adoption and contributors | Easiest | Easy; common for TypeScript libraries in this space (`ai`, Mastra core) | Some companies avoid AGPL; users of a skill may hesitate | Some contributors dislike the closed folder |
 | Fit with a skill and MCP server | Good | Good | **Awkward.** Users install it into other people's agents; the network clause adds doubt. | Same as the base |
 | Future hosted-SaaS revenue | Through service quality, brand, support | Same | Stronger shield against clones; supports dual licensing | Direct path for paid features |
 | Needs a CLA? | No | No | Only for dual licensing | Yes, in practice |
@@ -820,12 +825,12 @@ Examples: Grafana, Mastodon and Nextcloud use AGPL (named on the [choosealicense
 
 | # | Question | Answer |
 | --- | --- | --- |
-| 1 | Next.js + Supabase + Vercel, or plain Postgres in Compose? What replaces Supabase Auth? | Plain Postgres in Compose, and SQLite for the skill and single-family mode. Next.js is only the web shell. Replace Supabase Auth with an anonymous hashed session cookie plus Telegram pairing. Add Better Auth later if real accounts arrive. |
+| 1 | Next.js + Supabase + Vercel, or plain Postgres in Compose? What replaces Supabase Auth? | **Superseded by D29 and D30.** Convex for every hosted part. SQLite for the skill and the self-host bot, behind one `Store` interface. Next.js is only the web shell. Anonymous session first. Account sign-in is proposal DP7, confirmed by Circuit Dev on Convex. Supabase Auth is not used. |
 | 2 | A harness or a small custom loop? | Neither. There is no agent loop. The core is deterministic. The model gets one structured call to pick an id or write a line. The AI SDK core is the only AI library. The "harness" is the user's own OpenClaw, Hermes or nanobot, through the skill. |
 | 3 | Model abstraction, and which small models return ids reliably? | Provider interface with Gemini, OpenRouter, Ollama and mock. I have **no verified benchmark**. Run `pnpm eval:models` on candidate models and publish the results. The template fallback makes a bad model harmless. |
-| 4 | A self-host scheduler without Vercel Cron? | Yes. An idempotent `tick`, called by an in-process timer, by `GET /api/jobs/tick` with `CRON_SECRET`, or by the host agent's cron (skill mode). |
-| 5 | Telegram pairing friction? | One-time 8-character code, one tap on `t.me/<bot>?start=<code>`, one "Start". Long polling for self-host, webhook for hosted. Single poller by advisory lock only matters for polling. |
-| 6 | How much of the v1 schema to keep? | Ideas, not tables: age bands, 280-character notes, kill switch, `ai_usage` counts. Drop PostGIS, catalogue, households and invites, RLS. Use PRD 10.3 as the new schema. |
+| 4 | A self-host scheduler without Vercel Cron? | Yes. The same idempotent `tick`. Self-host: an in-process timer (M14). Skill: the host's cron. Hosted: a Convex cron (M12, M15). No separate tick service. |
+| 5 | Telegram pairing friction? | One-time 8-character code, one tap on `t.me/<bot>?start=<code>`, one "Start". Long polling for self-host. Hosted webhook is a Convex HTTP action (M15). A SQLite lock row matters for polling. The hosted path uses the outbox key. |
+| 6 | How much of the v1 schema to keep? | Ideas, not tables: age bands, 280-character notes, kill switch, usage counts. Drop PostGIS, the catalogue, households, invites, and the old row-security policies. The new shape is a Convex schema for hosted and the SQLite adapter for local, both behind `Store`. PRD section 8.8 is the data model. |
 | 7 | Anonymous-first sessions and later merge? | Random session id, hash stored, for the web and self-host. Telegram pairing is the cross-device bridge. Hosted directory users sign in with OAuth (Mode B). For linking an anonymous web session to an account later, Better Auth's anonymous plugin and `onLinkAccount` are a fit. |
 | 8 | Cost per card and the daily cap? | At most a few small calls per card, and none in no-key mode. Enforce `AI_DAILY_CALL_CAP` with a counter in the same transaction that writes the card. Kill switch `AI_ENABLED=false`. A worked monthly estimate under the US$100 cap is in section 20. |
 
@@ -845,10 +850,10 @@ Decided items are marked **DECIDED** with the date. The rest still need a choice
 | Q4 | License | **DECIDED:** Apache-2.0 + DCO. No `ee/` at launch. Image assets are also Apache-2.0, copyright Circuit Studio AI Inc. (**DECIDED 5 Dec 2026, 8:55 AM ET**). See `docs/design/ASSETS-LICENSE.md` and `NOTICE`. | n/a |
 | Q5 | Hobby content license | **DECIDED (5 Dec 2026, 9:09 AM ET):** Apache-2.0, the same as the code and assets (PRD D25). One `LICENSE` covers code, assets and content. | n/a |
 | Q6 | The live Vercel site on a Hobby team | (a) Leave it as is until paid accounts exist (b) take it down (c) move it onto the paid Vercel Pro team in section 20 (d) move a no-data demo to Cloudflare | (a) until you do the section 20 sign-ups, then (c) or a no-data demo. It is public and a placeholder. |
-| Q7 | Paid hosting spend | **DECIDED (5 Dec 2026, 8:32 AM ET):** cap is US$100/month total, covering hosting, a paid Gemini key and Postgres. No spend until the budget is used and you do the sign-ups yourself. The recommended config is in section 20. | You run the sign-ups in section 20.6. We buy or upgrade nothing. |
+| Q7 | Paid hosting spend | **DECIDED (5 Dec 2026, 8:32 AM ET), amended 6 Dec 2026:** cap is US$100/month total (D7, D31), covering the web host, Convex and an optional paid Gemini key. Use Convex paid plans as needed: Free or Starter first, then a paid plan (for example Professional) before any real family data or commercial launch. No spend until you do the sign-ups. Section 20. | You run the sign-ups in section 20.4. We buy or upgrade nothing. |
 | Q8 | Is a free no-data demo enough for launch, with real hosting later? | (a) Yes (b) No, hosted with real data at launch | (a) is still fine as a first public page. Real family data goes on the paid config. |
 | Q9 | Primary channel | **DECIDED:** Telegram first, WhatsApp later. | WhatsApp only after a policy check with Meta. |
-| Q10 | Two stores (SQLite and Postgres), or Postgres only? | (a) Both; one spike to confirm cost (b) Postgres only; skill users run Compose (c) embedded Postgres in WASM (unverified) | (a), with the spike as the first task |
+| Q10 | Two stores, and which hosted database? | **DECIDED (D29, D30):** one `Store` interface. Convex for every hosted part. SQLite for self-host and the skill. No Postgres adapter. The M2 spike confirms the cost. | n/a |
 | Q11 | Skill scope: also build an OpenClaw bridge for iMessage or other channels? | (a) No. Use the host's own channels (b) later | (a) |
 | Q12 | Opt-in telemetry collector: who hosts `TELEMETRY_URL`? | (a) None in v0.1 (b) a small endpoint we host (c) a third party | (a) |
 | Q13 | Legal review of kid-data and hosted terms (COPPA, PIPEDA, CASL, Gemini under-18 clause) before a hosted launch | (a) Yes (b) self-assess | (a), once the hosted scope is fixed |
@@ -868,16 +873,15 @@ Decided items are marked **DECIDED** with the date. The rest still need a choice
 - Whether OpenClaw, Hermes and nanobot each accept the same `SKILL.md` frontmatter without warnings. Test on all three before release.
 - The "1,184 (Antiy)" malicious-skill figure from Market Research.
 - Whether Telegram bots can message users first without a Start.
-- Commercial-use wording for Fly.io and Railway free tiers (the pages I read do not address it); an explicit "commercial use" sentence for Supabase Free; the Cloudflare "hobby" plan-page line (secondary source only).
+- Commercial-use wording for Fly.io and Railway free tiers (the pages I read do not address it); the Cloudflare "hobby" plan-page line (secondary source only). Supabase is not used (D30), so its free-plan commercial wording is no longer something we need.
 - Minimum interval for Cloudflare cron triggers.
 - Small-model tool-calling or id-ranking scores. I have no benchmark.
 - GitHub artifact attestations and Sigstore cosign details.
 - Whether Meta would treat a hobby buddy as a "general-purpose" assistant on WhatsApp.
 - A full-history secrets scan. Mine was a regex pass over 9 commit diffs.
-- Embedded-Postgres-in-WASM as a one-schema option.
-- Whether Better Auth can act as an MCP authorization server (CIMD, DCR, RFC 9728).
+- Whether Better Auth can act as an MCP authorization server (CIMD, DCR, RFC 9728). It is only a candidate for proposal DP7.
 - Whether OpenAI would accept the Sunday Card method as "functionality not natively supported" without a local-supply catalogue.
-- A Supabase organization-level hard spend cap that stops the project. I found plan prices and quotas, not a pause-on-budget control.
+- Whether Convex Free and Starter may carry a commercial product (PRD A9). That is why a commercial launch, and any real family data, wait for a paid Convex plan (section 20).
 - Any legal conclusion. This doc is engineering research.
 
 ---
@@ -898,11 +902,11 @@ Channels: [Telegram bot FAQ](https://core.telegram.org/bots/faq) · [Meta WhatsA
 
 Security, privacy, legal: [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [Lethal trifecta](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/) · [COPPA rule](https://www.federalregister.gov/documents/full_text/html/2025/04/22/2025-05904.html) · [OPC Children's Privacy Code](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/protection-of-children-for-businesses/childrens-privacy-code/children-code-final-report-2026/) · [Google Calendar scopes](https://developers.google.com/workspace/calendar/api/auth).
 
-Licenses and libraries: [choosealicense AGPL](https://choosealicense.com/licenses/agpl-3.0/) · [Mastra license](https://mastra.ai/docs/license) · [DCO](https://developercertificate.org/) · [GitHub visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) · [Better Auth anonymous](https://better-auth.com/docs/plugins/anonymous) · [Workflow Postgres world](https://workflow-sdk.dev/worlds/postgres) · [eve self-hosting](https://eve.dev/docs/guides/deployment/self-hosting) · npm and PyPI package pages (versions and licenses, 2026-12-05).
+Licenses and libraries: [choosealicense AGPL](https://choosealicense.com/licenses/agpl-3.0/) · [Mastra license](https://mastra.ai/docs/license) · [DCO](https://developercertificate.org/) · [GitHub visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) · [Better Auth anonymous](https://better-auth.com/docs/plugins/anonymous) · [eve self-hosting](https://eve.dev/docs/guides/deployment/self-hosting) · npm and PyPI package pages (versions and licenses, 2026-12-05).
 
 MCP authorization and directories: [MCP Authorization 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) · [Authorization server discovery](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery) · [Claude connector submission](https://claude.com/docs/connectors/building/submission) · [Claude authentication](https://claude.com/docs/connectors/building/authentication) · [Claude review criteria](https://claude.com/docs/connectors/building/review-criteria) · [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) · [OpenAI plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines) · [OpenAI plugin auth](https://developers.openai.com/plugins/build/auth) · [OpenAI plugin monetization](https://developers.openai.com/plugins/build/monetization) · [OpenAI plugin submission](https://developers.openai.com/plugins/deploy/submission).
 
-Paid hosting (section 20): [Vercel pricing](https://vercel.com/pricing) · [Vercel Pro plan](https://vercel.com/docs/plans/pro-plan) · [Vercel Spend Management](https://vercel.com/docs/spend-management) · [Supabase pricing](https://supabase.com/pricing) · [Neon plans](https://neon.com/docs/introduction/plans) · [Neon spending notifications](https://neon.com/docs/introduction/spending-notifications) · [Neon consumption limits](https://neon.com/docs/guides/consumption-limits) · [Railway pricing](https://railway.com/pricing.md) · [Railway cost control](https://docs.railway.com/pricing/cost-control) · [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Gemini API billing and spend caps](https://aistudio.google.com/docs/billing) · [Cloud Billing spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps).
+Paid hosting (section 20): [Vercel pricing](https://vercel.com/pricing) · [Vercel Pro plan](https://vercel.com/docs/plans/pro-plan) · [Vercel Spend Management](https://vercel.com/docs/spend-management) · [Convex pricing](https://www.convex.dev/pricing) (figures used here are the ones recorded in PRD section 3.3, fetched 2026-12-06; this revision does not re-fetch them) · [Railway pricing](https://railway.com/pricing.md) · [Railway cost control](https://docs.railway.com/pricing/cost-control) · [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Gemini API billing and spend caps](https://aistudio.google.com/docs/billing) · [Cloud Billing spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps).
 
 ---
 
@@ -944,7 +948,7 @@ These apply once application code lands. They can be PRs against the new repo. S
 | 19.2.3 | The skill directory has no `scripts/`, no install steps, no `curl`, no downloads and no archives. CI fails the build if it finds them. | [ ] |
 | 19.2.4 | Lockfile is committed. `pnpm audit` (or the equivalent) runs in CI. | [ ] |
 | 19.2.5 | Tests are required to merge. A profile or tenant cannot read another profile or tenant's rows (PR-1, section 7.5). | [ ] |
-| 19.2.6 | No production Vercel, Supabase, Gemini or Telegram secrets are stored in GitHub, in chat, or in docs. GitHub Actions uses repository secrets, set by Abhishek, if CI needs them later. | [ ] |
+| 19.2.6 | No production Vercel, Convex, Gemini or Telegram secrets are stored in GitHub, in chat, or in docs. GitHub Actions uses repository secrets, set by Abhishek, if CI needs them later. | [ ] |
 | 19.2.7 | No merge to `main` and no production deploy without Abhishek's explicit go. Preview deploys of a docs or app PR are allowed if they contain no secrets and no family data. | [ ] |
 | 19.2.8 | `AI_ENABLED` defaults to a safe value in examples. Demo mode works with no model key. | [ ] |
 
@@ -952,7 +956,9 @@ These apply once application code lands. They can be PRs against the new repo. S
 
 ## 20. Costed hosting plan (cap US$100/mo)
 
-**DECIDED (5 Dec 2026, 8:32 AM ET):** the paid hosting cap is **US$100 per month total**, covering hosting, a paid Gemini key and Postgres. I did not buy, sign up or upgrade anything. Prices below were read from official pages on 5 Dec 2026 (ET) and exclude tax (VAT or GST may be added). Prices change; re-read the linked pages before Abhishek signs up.
+**DECIDED (5 Dec 2026, 8:32 AM ET; cap restated by D31 on 6 Dec 2026):** the paid hosting cap is **US$100 per month total** for every hosted service combined (D7, D31). It covers the web host, Convex and an optional paid Gemini key. Supabase is not in the plan (D30). I did not buy, sign up or upgrade anything. Vercel and Gemini prices below were read on 5 Dec 2026 (ET). Convex prices are the ones recorded in PRD section 3.3 (pricing page fetched 2026-12-06). This revision does not re-fetch them. Prices exclude tax. Re-read the linked pages before Abhishek signs up.
+
+**Billing note.** Use Convex paid plans as needed. Start on the free or Starter plan for development and the no-data demo. Move to a paid plan (for example Professional) before any real family data or commercial launch. Professional is $25 per developer per month in PRD section 3.3, one seat assumed. Starter is $0 before overage. Both sit inside the $100 cap. Two developer seats would be $50 and need a stop-and-ask.
 
 ### 20.1 Recommended configuration
 
@@ -960,14 +966,14 @@ One config, with headroom under $100:
 
 | Piece | Plan | List price | Why this one |
 | --- | --- | --- | --- |
-| Web host | **Vercel Pro** | **$20/month** platform fee, includes one deploying seat and a **$20 monthly usage credit**. Extra deploying seats are billed separately; keep one seat. | Hobby is personal or non-commercial and may use content for model training ([Terms](https://vercel.com/legal/terms)). Pro is the commercial-OK default that fits Next.js, and it unlocks per-minute cron and Spend Management. Sources: [pricing](https://vercel.com/pricing), [Pro plan](https://vercel.com/docs/plans/pro-plan). |
-| Postgres | **Supabase Pro**, used as **plain Postgres** only (no Supabase Auth) | **From $25/month**, including 8 GB disk per project, $10/month of compute credits that cover one Micro instance, 7-day backups, and no inactivity pause. A single database-only Micro project is $25/month before usage beyond the included quotas. | Predictable price, backups, and no pause. Source: [Supabase pricing](https://supabase.com/pricing). |
+| Web host | **Vercel Pro** | **$20/month** platform fee, includes one deploying seat and a **$20 monthly usage credit**. Extra deploying seats are billed separately; keep one seat. PRD section 3.3 uses a **$25** planning ceiling for this line. | Hobby is personal or non-commercial and may use content for model training ([Terms](https://vercel.com/legal/terms)). Pro is the commercial-OK default for the Next.js shell, and it has Spend Management. The product tick does not use Vercel cron. Sources: [pricing](https://vercel.com/pricing), [Pro plan](https://vercel.com/docs/plans/pro-plan). |
+| Hosted backend | **Convex.** Free or Starter first. A paid plan, for example **Professional**, before real family data or a commercial launch. | Professional: **$25 per developer per month** (PRD section 3.3). One seat. Starter: **$0** before overage. | One backend for schema, queries, mutations, auth, crons and HTTP actions (D29). Daily backups are on Professional in that pricing note, and not on Free or Starter. Real usage is not estimated yet (PRD A11). |
 | Model | **Gemini API paid tier**, model **`gemini-3.1-flash-lite`** | **$0.25 per 1M input tokens** (text / image / video; audio is $0.50) and **$1.50 per 1M output tokens**, including thinking tokens. Paid tier: content is not used to improve Google's products. | Cheap enough for id-picking and a short "why" line. Newer than the deprecated `gemini-2.5-flash` path. Source: [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing), checked 5 Dec 2026. Turn thinking down or off so output tokens stay small. Confirm quality with `pnpm eval:models` (Q14). |
 
 **Cheaper or looser alternatives I considered, and why they are not the default:**
 
-- **Neon Launch:** no monthly minimum. Compute is **$0.106 per CU-hour**, storage **$0.35 per GB-month** ([plans](https://neon.com/docs/introduction/plans), [pricing](https://neon.com/pricing)). A 0.25 CU endpoint left always on is about $0.106 × 0.25 × 24 × 30 ≈ **$19/month** before storage. Spending notifications email at 80% and 100% but **do not stop usage**; automatic suspension is "coming soon" ([spending notifications](https://neon.com/docs/introduction/spending-notifications)). Per-project consumption quotas can suspend computes, but they are metric caps, not a dollar cap ([consumption limits](https://neon.com/docs/guides/consumption-limits)). Fine as a later cost-cut if we accept that.
-- **Railway:** Hobby is **$5/month** including $5 of usage; Pro is **$20/month** including $20. Hard usage limits can shut down workloads (minimum hard limit $10) ([pricing](https://railway.com/pricing.md), [cost control](https://docs.railway.com/pricing/cost-control)). A good cap story, but it is a worse fit for our Next.js hosted path than Vercel Pro, and we would still need a separate model bill.
+- **A separate database host.** Closed by D29 and D30. Convex replaces it. Do not add one back without a new decision.
+- **Railway:** Hobby is **$5/month** including $5 of usage; Pro is **$20/month** including $20. Hard usage limits can shut down workloads (minimum hard limit $10) ([pricing](https://railway.com/pricing.md), [cost control](https://docs.railway.com/pricing/cost-control)). A possible exit for the Next.js shell, not a second backend. Convex would still be the store.
 - **`gemini-3.5-flash-lite`:** $0.30 / $2.50 per 1M ([pricing](https://ai.google.dev/gemini-api/docs/pricing)). Use only if eval says 3.1 is not good enough. At our volumes the difference is a few dollars (20.2).
 - **Vercel Hobby or Gemini unpaid:** not for this company-owned hosted path (sections 9.1 and 9.2).
 
@@ -979,9 +985,9 @@ Assumptions (all stated so they can be challenged):
 - **Model calls:** 2 paid Gemini calls per family per week (one to optionally re-rank a shortlist of 5 ids, one to write the "why it fits" line). Swaps and failures retry at most once, then use the template. Check-in and shrink are deterministic and do not call the model.
 - **Tokens per call, thinking off or at the lowest setting:** 1,500 input tokens and 200 output tokens. If thinking is left on, output tokens can jump; that case is shown as a sensitivity, not the base plan.
 - **Weeks per month:** 4.3.
-- **Vercel:** at this scale, function, cron and bandwidth use stay inside the $20 Pro credit. One deploying seat. No paid add-ons.
-- **Postgres:** data for 1,000 families is well under 8 GB (settings, cards, 280-character notes, outbox). No extra disk, egress or MAU charges.
-- **No tax, no support add-ons, no extra Vercel seats, no Google Search grounding.**
+- **Vercel:** at this scale, the shell's function and bandwidth use are assumed to stay inside the $20 Pro credit. One deploying seat. No paid add-ons. The weekly tick is a Convex cron, not a Vercel cron.
+- **Convex:** real monthly usage is **not estimated** (PRD A11). The M2 spike and the M12 staging deploy measure it. The table uses the Professional seat price, not an overage guess. If any line would pass its ceiling, stop and ask.
+- **No tax, no support add-ons, no extra Vercel seats, no second Convex seat, no Google Search grounding.** v0.1 ships with no model (PRD section 6.2). The Gemini line below is the optional M31 case. Until then it is $0.
 
 Base model cost, `gemini-3.1-flash-lite`, thinking off:
 
@@ -994,13 +1000,13 @@ Sensitivity, thinking on at about 1,000 extra output tokens per call: 100 WAF �
 | Monthly item | 100 WAF | 1,000 WAF |
 | --- | --- | --- |
 | Vercel Pro platform fee (credit covers usage) | $20 | $20 |
-| Supabase Pro (one Micro project) | $25 | $25 |
-| Gemini paid, thinking off (estimate above) | ~$1 | ~$6 |
-| **Expected total (excl. tax)** | **~$46** | **~$51** |
+| Convex Professional, one seat, once real family data or a commercial launch | $25 | $25 |
+| Gemini paid, thinking off, only if the model is on (estimate above) | ~$1 | ~$6 |
+| **Expected total with Professional and the model (excl. tax)** | **~$46** | **~$51** |
 | Configured worst case (20.3), excl. tax | $70 | $70 |
 | Headroom to the $100 cap at expected total | ~$54 | ~$49 |
 
-At 1,000 WAF with thinking left on (~$22 model) the expected total is about **$67**, still under $100. A serious prompt-injection or retry loop is what the hard caps are for.
+At 1,000 WAF with thinking left on (~$22 model) the expected total is about **$67**, still under $100. PRD section 3.3 also plans $10 for DNS, email and other, and a $20 buffer. Adding that $10 to the ~$51 line is about **$61**, and the buffer still fits under the cap. A serious retry loop is what the hard caps are for. Free or Starter, before the move to a paid plan, drops the $25 line to $0 before overage.
 
 ### 20.3 Spend alerts and hard limits
 
@@ -1010,10 +1016,10 @@ Set these when the accounts are created, before any production traffic. Caps can
 | --- | --- | --- | --- |
 | **Vercel Pro** | New Pro teams default to a **$200** on-demand budget that **notifies but does not pause** unless you turn on "Pause production deployments" ([Spend Management](https://vercel.com/docs/spend-management), [Pro plan](https://vercel.com/docs/plans/pro-plan)). Change this immediately. | Team budget of **$10** of **on-demand** usage (usage beyond the $20 credit), with **pause production deployments** turned on. Seats and the $20 platform fee are **not** counted in Spend Management. Checks run every few minutes, so spend can go a little past the budget. | Production deployments stop serving traffic until someone resumes them. The Sunday Card site and hosted MCP go down. Self-host and the OSS skill are unaffected. |
 | **Gemini API paid** | Use the AI Studio cost dashboard. | Project monthly spend cap of **$15** on the [AI Studio Spend page](https://aistudio.google.com/docs/billing). Caps are experimental and can lag about **10 minutes**; overages in that window are still billed. Long-running batch jobs can also overshoot. A new paid account is typically Tier 1, whose billing-account ceiling is $250, which is too high to rely on; the project cap is the one that matters. Optionally also set a Cloud Billing spend-cap budget on `generativelanguage.googleapis.com` ([Cloud Billing spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps)). | New paid API calls are blocked (often HTTP 403). In-flight requests can finish and be charged. Our app must then use the **template fallback** and can set `AI_ENABLED=false`. Service resumes at the next billing cycle, or if the cap is lifted. |
-| **Supabase Pro** | Watch disk, egress and compute in the dashboard. Included: 8 GB disk, 250 GB egress, one Micro compute. Overage list prices include $0.125/GB disk and $0.09/GB egress ([pricing](https://supabase.com/pricing)). | I did **not** find an organization-level "pause when we hit $X" control. The hard guard is the included quotas plus staying on one Micro project. | If we exceed included quotas, charges continue at the list rates. That is the weak point in this cap story. Keep a calendar reminder to check usage weekly, and keep the project database-only and small. |
+| **Convex** | A person checks the monthly bill. Set a provider-side budget alert where the provider offers one. This revision does not name a dashboard control, because it was not re-read on 6 Dec 2026. | Planning ceiling **$25** for one Professional seat, before overage (PRD section 3.3). Stay on one seat. | If usage would push the line over that ceiling, stop and ask. Do not move money between lines without Abhishek's go. Free and Starter are for development and the no-data demo. They are not the plan for real family data. |
 | **Our app** | Log `model_usage` counts, no prompt text (PRD US-21). | `AI_DAILY_CALL_CAP` (start at a number that cannot exhaust the $15 Gemini cap even with retries; for example a few thousand calls per day is already far more than 1,000 WAF need). `AI_ENABLED=false` as a kill switch. | New model calls are skipped. Cards are still dealt from the deterministic ranker and the wording template. |
 
-Configured ceiling, if every hard limit is hit in the same month: $20 (Vercel fee) + $10 (Vercel on-demand) + $25 (Supabase) + $15 (Gemini) = **$70**, plus any lag and tax, plus any unexpected Supabase overage. That is the headroom under $100.
+Configured ceiling, if every hard limit is hit in the same month: $20 (Vercel fee) + $10 (Vercel on-demand) + $25 (Convex Professional, one seat) + $15 (Gemini) = **$70**, plus any lag and tax, plus any Convex usage overage. PRD section 3.3 holds another $10 for DNS, email and other. That is still under the **$100** cap (D7, D31).
 
 ### 20.4 What Abhishek would do himself at deploy time
 
@@ -1021,13 +1027,13 @@ I will not sign up, enter a card, or change a plan. When he is ready, and only t
 
 1. Confirm the section 19 checklist is complete for whatever is being deployed, and that he still wants to spend under the $100 cap.
 2. **Vercel.** Create or convert a Circuit Studio AI team to **Pro** ($20/month). Add a payment method. Keep a **single deploying seat**. In Settings → Billing → Spend Management, delete or lower the default $200 budget. Add a **team** budget of **$10** on-demand usage, turn **on** "Pause production deployments", and keep email (and SMS if offered) alerts. Attach the project. Set `NEXT_PUBLIC_SITE_URL` to the production URL.
-3. **Supabase.** Create a Pro organization and one project. Do not enable a product we do not need. Copy the Postgres connection string into `DATABASE_URL` only in the Vercel (or host) environment UI, never into chat or git. Confirm backups are on and the project will not be paused.
+3. **Convex.** Create the deployment. Start on Free or Starter for development and the no-data demo. Move to a paid plan (for example Professional, one developer seat) before any real family data or commercial launch. Put the deployment settings only in the host and Convex dashboards, using the names in PRD section 13.3. Never put them in chat or git.
 4. **Google AI Studio / Cloud Billing.** Set up a billing account and link the project (paid tier; prepaid accounts currently need a minimum of $5). Create an API key and store it only as `GEMINI_API_KEY`. Set `MODEL_PROVIDER=gemini` and `MODEL_NAME=gemini-3.1-flash-lite`. On the AI Studio Spend page, set the project monthly spend cap to **$15**. Optionally add a Cloud Billing spend-cap budget on the Gemini API service for the same project.
 5. **App caps.** Set `AI_DAILY_CALL_CAP` to the agreed daily number and `AI_ENABLED=true` only when ready. Confirm demo mode still works if the key is missing.
-6. **Telegram.** Create the bot in BotFather himself. Set `TELEGRAM_BOT_TOKEN` and the webhook secret (for example `TELEGRAM_WEBHOOK_SECRET`) only in the host environment. Point the webhook at the production URL.
-7. **Scheduler and MCP.** Set `CRON_SECRET` and, once Mode B exists, the OAuth issuer settings (`MCP` resource URL and authorization-server env names, to be listed in `.env.example`). Configure Vercel Cron (or the chosen trigger) to call `GET /api/jobs/tick` with `CRON_SECRET`.
+6. **Telegram.** Create the bot in BotFather himself. Set `TELEGRAM_BOT_TOKEN` and the webhook secret (`TELEGRAM_WEBHOOK_SECRET`) only in the host environment. Point the webhook at the Convex HTTP action for the deployment (M15).
+7. **Scheduler and MCP.** The weekly tick is a Convex cron (M12, M15). There is no separate tick host. When Mode B exists (M25), set the OAuth issuer settings named in PRD section 13.3.
 8. **Smoke test** on a synthetic profile only. Confirm a card deals with the template if the model is disabled. Confirm no family data and no secrets appear in logs or in the public repo.
 9. **Only then** point a public domain at the project, or move `your-turn-three.vercel.app` off Hobby onto this team, if he wants that.
 
-Env var names used above: `NEXT_PUBLIC_SITE_URL`, `DATABASE_URL`, `GEMINI_API_KEY`, `MODEL_PROVIDER`, `MODEL_NAME`, `AI_DAILY_CALL_CAP`, `AI_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET`. Never put their values in chat, in issues, or in git.
+Env var names used above: `NEXT_PUBLIC_SITE_URL`, `GEMINI_API_KEY`, `MODEL_PROVIDER`, `MODEL_NAME`, `AI_DAILY_CALL_CAP`, `AI_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, plus the Convex deployment names in PRD section 13.3. Never put their values in chat, in issues, or in git.
 

@@ -18,9 +18,11 @@ This repository is the public home for the project. The first commit is document
 
 Setup instructions will land with the first code commits. The intended path is:
 
+- **Hosted web app (main product, planned for v0.1):** a free web app with no account, built on Convex. The goal is a first card in about two minutes.
+- **Hosted Telegram weekly buddy (main product, planned for v0.1):** one card a week in Telegram. It is planned as a paid tier on our own site. The price and scope are not decided yet.
 - **Self-host:** `docker compose up`, or a local Node install with SQLite. No model key is required for demo mode.
 - **As a skill:** install the `joyslip` skill plus its MCP server on OpenClaw, Hermes Agent or nanobot. The skill has no scripts. Review `SKILL.md` before you install anything.
-- **Hosted / no-install:** a later path, with Telegram pairing. Billing, if any, will be on our site, not inside ChatGPT or Claude.
+- **Claude and ChatGPT:** a later path through a remote MCP server. Billing is only on our own site, never inside ChatGPT or Claude.
 
 ## Docs
 
