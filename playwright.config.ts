@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'tests/browser',fullyParallel:true,timeout:60_000,expect:{timeout:7000},use:{baseURL:'http://127.0.0.1:4210',trace:'retain-on-failure'},projects:[{name:'phone',use:{...devices['iPhone 13'],defaultBrowserType:'chromium'}},{name:'desktop',use:{viewport:{width:1440,height:1000}}}],webServer:{command:'npm run start --workspace @joyslip/web',url:'http://127.0.0.1:4210',reuseExistingServer:false,timeout:120_000}});

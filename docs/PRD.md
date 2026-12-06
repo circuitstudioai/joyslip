@@ -1,5 +1,17 @@
 # Joyslip: Product Requirements Document (PRD)
 
+## Owner build update — 2026-12-06
+
+Abhishek requested an autonomous beta build across web, Telegram and the installable skill.
+He explicitly selected Convex for the hosted backend and accepted beta data in his Convex account.
+These decisions supersede hosted Postgres, web-later sequencing and the earlier Free-tier data objection.
+SQLite remains the self-host store. The model layer stays off.
+No merge, Production deployment or paid-plan permission was inferred.
+Owner approved US East and branch/PR publication in chat on 2026-12-06.
+Agent commits use the configured organization sign-off per CONTRIBUTING.md, as clarified in that approval.
+The original safety and hosted-review release gates remain open.
+See ADRs 0013 and 0014 and `docs/beta/READINESS.md`.
+
 - Version: **1.3 FINAL for build** (2026-12-05, America/Toronto)
 - Owner: Product agent, Circuit Studio AI Inc.
 - Task: YT-3, Phase 2 (final)
