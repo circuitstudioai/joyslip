@@ -1,5 +1,14 @@
 # Joyslip: Product Requirements Document (PRD)
 
+## Owner execution clarifications — 2026-12-06
+
+The owner approved all three beta surfaces and Convex data storage in chat.
+He selected US East and approved publishing implementation branches and PRs with the documented organization sign-off.
+Those decisions supersede the Canada proposal and the earlier no-push default.
+Other DP1 to DP7 proposals remain undecided, including paid-plan upgrades and durable account sign-in.
+No merge, Production deployment or spend permission is inferred.
+See `docs/beta/EXECUTION-PLAN.md` for the v1.4 implementation gap map.
+
 - Version: **1.4 FINAL for build** (2026-12-06, America/Toronto)
 - Owner: Product agent, Circuit Studio AI Inc.
 - Task: YT-3, Phase 2 (final). v1.4 is JOY-PRD-2 with STACK-2 folded in.
@@ -9,6 +18,13 @@
 - **Name:** The product is **Joyslip**. The public repo is `circuitstudioai/joyslip`. The package and skill slug is `joyslip`. Tools use the prefix `joyslip_*`. User-facing copy uses "Joyslip". The string `your-turn` is used only for the old private repo `circuitstudioai/your-turn`.
 
 ## Changelog
+
+### v1.4 execution reconciliation (2026-12-06)
+
+The implementation branch now includes merged PR #3, without replacing its revenue-first direction.
+US East and publication authority retain the owner's direct chat decisions.
+Billing, account and release dependencies are mapped in `docs/beta/EXECUTION-PLAN.md`.
+Unresolved proposal conflicts are recorded in `docs/beta/PRD-1.4-REVIEW.md`.
 
 ### v1.4 FINAL (2026-12-06)
 
@@ -329,7 +345,7 @@ These are Product's proposals. Each needs Abhishek's answer. Builders must not t
 | DP2 | Paid-tier scope | **Free:** the hosted web app (first card, swap, check-in, Shelf, settings) with no account. **Paid:** the hosted Telegram weekly buddy (card, reminder, check-in, one follow-up) plus an account that keeps the Shelf across devices. **Always free:** export, delete, pause, stop, and the tone and safety rules | Free web nudges give more reach and less reason to pay. Gating hobby content conflicts with open content (D25), so it is not proposed |
 | DP3 | Trial | No trial. The free web app is the trial | A short Telegram trial lowers the barrier. Its length is Abhishek's call |
 | DP4 | Billing provider, currency and tax | A standard hosted-checkout provider, chosen by Circuit Dev. Card data never touches us | Candidates and fees are not researched in this PRD. A human opens the account (HG-6) |
-| DP5 | Convex plan and region | Starter for development and the no-data demo. Professional before any real family data. Region Canada (Central), `aws-ca-central-1` | The region cannot change after creation. Canada costs 1.3x on usage. HG-2 confirms the region |
+| DP5 | Convex plan and region | Starter for development and the no-data demo. Professional before any real family data. Region US East, `aws-us-east-1` (owner-confirmed in chat on 2026-12-06; replaces the Canada proposal) | The region cannot change after creation. Canada costs 1.3x on usage. HG-2 confirms the region |
 | DP6 | Launch order | Launch the hosted product at M17, once the gates close. The skill work (M18 to M21) continues. The v0.1.0 open-source tag waits for M24 | One combined launch is simpler and delays the first dollar |
 | DP7 | Account sign-in | Email link, no password. The account is created only after the first card. Circuit Dev confirms the library on Convex | A Telegram-only sign-in would avoid email, but it ties billing to one chat |
 
@@ -1342,7 +1358,7 @@ HG-1 and HG-2 are the two blocking open items. Self-hosted use and local skills 
 
 ## 15. Rules for the builder (OpenClaw)
 
-1. **Never push, merge, tag, publish or release.** Work on a local branch. Open nothing. A human pushes.
+1. **No main-branch merge, release tag or deployment without explicit go.** Owner approved implementation branches and PR publication on 2026-12-06. That exception does not authorize spend or releases.
 2. **Never submit** to a registry, a directory or an app store. Prepare drafts.
 3. **Never spend money or credits.** No paid APIs, no sign-ups, no provisioning, no Higgsfield, no Gemini keys.
 4. **Never contact anyone.** No email, no posts, no messages, no issue comments.
@@ -1352,7 +1368,7 @@ HG-1 and HG-2 are the two blocking open items. Self-hosted use and local skills 
 8. **Cite or label.** A market number in docs needs a source or the word "estimate".
 9. **Sentences of 25 words or fewer** in docs, copy and prompts.
 10. **No scripts in the skill.** No product logic outside `packages/core`.
-11. **DCO.** An AI agent cannot certify the DCO. Commits carry `Signed-off-by` for the human identity Abhishek has configured, and only if he has said so in writing (open item, section 19). Otherwise leave commits unsigned and say so in the pull request. Never invent an identity.
+11. **DCO.** Use the configured organization identity and sign-off documented in `CONTRIBUTING.md`, as approved by the owner on 2026-12-06. Never invent a personal identity. Human contributors sign their own commits.
 12. **Stop and ask** when a milestone needs a decision, a cost, or any item in section 19.
 13. **Keep this PRD current.** If a milestone changes the plan, edit the PRD in the same pull request and add a changelog line.
 

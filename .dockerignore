@@ -1,0 +1,15 @@
+.git
+node_modules
+.env
+.env.*
+!.env.example
+**/.env*
+**/.next
+.convex
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.pem
+**/*.key
+test-results
+playwright-report

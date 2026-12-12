@@ -1,0 +1,11 @@
+services:
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      JOYSLIP_HOME: /data
+    volumes:
+      - joyslip-data:/data
+    restart: unless-stopped
+volumes:
+  joyslip-data:

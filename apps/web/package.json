@@ -1,0 +1,1 @@
+{"name":"@joyslip/web","version":"0.0.0","private":true,"type":"module","scripts":{"dev":"next dev --hostname 127.0.0.1 --port 4210","build":"next build","start":"next start --port 4210"},"dependencies":{"next":"16.5.0","react":"19.3.1","react-dom":"19.3.1","convex":"1.51.1","@convex-dev/auth":"0.0.99"},"devDependencies":{"@types/react":"19.3.3","@types/react-dom":"19.3.0"}}
