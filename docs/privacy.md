@@ -33,10 +33,37 @@ Use /stop to disable messages immediately. Pause offers 1, 2 or 4 weeks.
 
 Pairing codes expire after 15 minutes and work once. Only their hashes are stored.
 Pairing does not merge existing profiles or discard earlier saved data.
-Anonymous browser credentials have no email recovery. Export before clearing browser data.
+Unlinked anonymous browser credentials have no recovery. Link an invited verified email or export before clearing browser data.
 Webhook replies can be retried for 15 minutes. Expired payloads are removed by the minute cleanup job.
 Acknowledged payloads are removed immediately. Profile deletion removes pending payloads.
 Unlinked delivery identifiers are pruned after 24 hours.
 
 This page records product behaviour. The PRD's hosted-data review remains a release gate.
 Contact: contact@circuitstudio.ca.
+
+## Invite-only beta accounts (2026-12-12 implementation)
+
+Hosted access requires a verified invited email. Anonymous legacy users may link their
+existing cards and notes to that email in the original browser. Email links expire
+in 15 minutes and are single-use. Requests have a per-invited-email cooldown.
+Sign-in emails go through Resend; the hobby engine never receives email addresses.
+The sending domain and sender were approved by the owner. Live delivery is not yet verified.
+
+Operator-only invitation records contain email, expiry, revocation and last-request time.
+Expired or revoked invitations stop hosted writes and Telegram delivery. Export and
+confirmed deletion remain available to an authenticated account after revocation.
+Deletion removes that user's invitation and authentication records as well as their profile.
+
+Anonymous recovery stores a hashed random capability, source identity, target email
+and 30-minute expiry. The original browser holds the un-hashed capability in session
+storage. Transfer requires both the capability and a verified matching email. It moves
+cards, saved notes and Telegram links atomically and revokes the old anonymous sessions.
+If the email already owns a profile, neither profile is overwritten. The verified
+recipient can export the source during the recovery window. A short-lived hashed
+receipt makes a same-user transport retry safe without transferring the profile twice.
+Expired capabilities and receipts are pruned by the minute cleanup job; account deletion
+removes its associated records. No recoverability is promised after the capability expires.
+
+The separate `/demo` route keeps its state in memory and makes no backend connection.
+Sign-in URLs bypass service-worker caches. All pages use a no-referrer policy.
+No paid plan, payments, telemetry, marketing email or inbound mailbox is enabled.

@@ -1,3 +1,7 @@
+# Latest implementation receipt
+
+See [2026-12-12 invite-only beta receipt](INVITE-BETA-2026-12-12.md) for the current account, access and settings changes. The results below are historical, not a substitute for current-head acceptance.
+
 # Local beta validation receipt
 
 Checked 2026-12-06 UTC. These results do not establish hosted availability.

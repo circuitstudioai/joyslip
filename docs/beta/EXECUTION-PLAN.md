@@ -7,10 +7,10 @@ This plan replaces skill-first sequencing. It does not declare the milestones co
 
 | Order | Work | Current evidence and next acceptance |
 | --- | --- | --- |
-| 1 | M0–M9 core and store parity | Working core, SQLite/MCP and Convex identity tests. Add an actual Convex Store adapter and shared contract suite. Complete lint, license checks and missing ADRs. |
-| 2 | M10–M12 hosted web | Branded web, PWA and local real-backend journeys exist. Quiet-hour editing and dedicated no-data demo routing need acceptance. Hosted deployment and measured usage remain gated. |
+| 1 | M0–M9 core and store parity | Working core, SQLite/MCP and Convex identity tests. Convex Store adapter and shared isolation/rollback/read-only/deletion contract added on 2026-12-12. License checks and missing ADRs remain. |
+| 2 | M10–M12 hosted web | Branded web, PWA and local real-backend journeys exist. Quiet-hour editing and dedicated memory-only `/demo` routing are implemented; current acceptance is in INVITE-BETA-2026-12-12.md. Hosted deployment and measured usage remain gated. |
 | 3 | M13–M15 Telegram | Reference bot, webhook, pairing and cron are implemented locally. Add a centralized entitlement seam. Live provider acceptance waits for the owner's bot. |
-| 4 | M16–M17 durable accounts and revenue | Not implemented. Confirm free beta versus paid beta first. DP1–DP4 and DP7 remain proposals. Add account linking without losing anonymous cards. |
+| 4 | M16–M17 durable accounts and revenue | Free invite-only beta and email-link recovery approved 2026-12-10. Recoverable accounts, operator grants and anonymous-profile transfer are implemented locally. Payments, revenue counts and paid entitlements are deferred, not implemented. |
 | 5 | M18–M21 skill distribution | Preserve the existing instructions-only skill and MCP. Clean host installs and bundles remain unverified. These do not lead the hosted delivery path. |
 | 6 | M22–M24 release readiness | Thirty draft hobbies and ten series exist. Safety review, opt-in metrics, supply-chain gaps and launch documentation remain. No release tag is authorized. |
 
@@ -24,7 +24,7 @@ This plan replaces skill-first sequencing. It does not declare the milestones co
 6. After billing choices, implement provider-hosted checkout and signed event ingestion. Card data must never reach our storage.
 7. Run real hosted acceptance only when the relevant provisioning and review gates close.
 
-Slices 3–6 require confirmed product rules before feature activation.
+Owner approved free beta grants and email-link sign-in on 2026-12-10. Paid entitlements and billing still require separate product decisions before activation.
 No provider, currency, price, trial length or charge is selected by this plan.
 No billing UI belongs on hobby cards, in Telegram or in MCP outputs.
 
@@ -34,17 +34,18 @@ No billing UI belongs on hobby cards, in Telegram or in MCP outputs.
 - Convex is the hosted backend. SQLite remains local.
 - Region is US East, not the Canada proposal in the incoming PRD.
 - Branch and PR publication is approved, using CONTRIBUTING's organization sign-off.
+- Free invite-only beta, email-link recovery and existing plans were approved on 2026-12-10.
 - No paid upgrade, main-branch merge or Production deployment approval is inferred.
 - The owner will create the dedicated Telegram bot.
 
 ## Decisions still needed
 
-- Free invite-only beta first, or payment-enabled beta immediately.
-- DP1–DP4: price, paid scope, trial, billing provider/currency/tax setup.
-- DP5: hosting plan and backup policy. Convex data acceptance does not itself authorize a paid upgrade.
-- DP7: durable account sign-in. Anonymous first card already works; email account recovery does not exist yet.
-- Named safety reviewer and hosted-data reviewer from HG-1 and HG-2.
-- Whether HG-6 applies only before payments, or also blocks a free beta. Sections 14.2 and M12 need reconciliation.
+- Resolved: free invite-only beta first; payments deferred.
+- DP1–DP4 remain deferred paid-launch decisions, not prerequisites for this approved free beta.
+- DP5: stay on existing plans; no upgrades. Backup/recovery limits still need the owner’s hosted-data review.
+- DP7 resolved: Resend email links. Local implementation exists; real delivery and hosted acceptance remain unverified.
+- Abhishek will perform HG-1 and HG-2 reviews; his completed findings/approval are still required.
+- The owner approved a free beta without billing. HG-6 payment checks apply before payment activation; no charge or checkout is enabled.
 
 ## Release evidence
 
