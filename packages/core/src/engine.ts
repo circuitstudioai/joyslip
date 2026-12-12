@@ -47,7 +47,7 @@ export async function transition(previous:State,tool:string,input:unknown,librar
  case 'share_stats':return ok({cards:s.cards.length,tries:s.cards.filter(c=>c.status==='done').length});
  case 'set_nudges':s.nudges={enabled:args.enabled as boolean,consented_at:args.enabled?now:null};return ok();
  case 'due':{
-   if(!s.nudges.enabled||(s.paused_until&&Date.parse(s.paused_until)>Date.parse(now))||quiet(now,s.profile.timezone))return ok([]);
+   if(!s.nudges.enabled||(s.paused_until&&Date.parse(s.paused_until)>Date.parse(now))||quiet(now,s.profile.timezone,s.profile.quiet_start,s.profile.quiet_end))return ok([]);
    const dayIndex=(new Date(`${today}T12:00:00Z`).getUTCDay()+6)%7;
    const firstDue=dayIndex===s.profile.card_day&&Date.parse(now)>=Date.parse(atLocal(today,s.profile.card_time,s.profile.timezone));
    if(!card&&(s.cards.length>0||firstDue)){

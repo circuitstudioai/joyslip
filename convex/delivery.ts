@@ -18,6 +18,7 @@ export async function sendTelegram(chatId:string,reply:BotReply){
  if(!response.ok||!(await response.json()).ok)throw new Error('Telegram delivery did not complete');
 }
 export const tick=internalActionGeneric({args:{},handler:async ctx=>{
+ await ctx.runMutation(makeFunctionReference<'mutation'>('telegram:prune'),{});
  if(!process.env.TELEGRAM_BOT_TOKEN)return;
  const links=await ctx.runQuery(makeFunctionReference<'query'>('telegram:channels'),{});
  for(const link of links){
@@ -27,5 +28,4 @@ export const tick=internalActionGeneric({args:{},handler:async ctx=>{
      catch{console.warn('Scheduled Telegram delivery did not complete.');}
    }
  }
- await ctx.runMutation(makeFunctionReference<'mutation'>('telegram:prune'),{});
 }});

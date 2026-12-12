@@ -17,7 +17,7 @@ export function atLocal(day:string,time:string,zone:string){
  return new Date(exact.length?Math.min(...exact):Math.max(...candidates)).toISOString();
 }
 export function shiftDay(day:string,days:number){const date=new Date(`${day}T12:00:00Z`);date.setUTCDate(date.getUTCDate()+days);return date.toISOString().slice(0,10);}
-export function quiet(now:string,zone:string){const {hour}=parts(Date.parse(now),zone);return hour>=21||hour<8;}
+export function quiet(now:string,zone:string,start='21:00',end='08:00'){const {hour,minute}=parts(Date.parse(now),zone);const minutes=hour*60+minute;const parse=(value:string)=>Number(value.slice(0,2))*60+Number(value.slice(3));const from=parse(start),until=parse(end);return from>until?minutes>=from||minutes<until:minutes>=from&&minutes<until;}
 export function nextPeriodEnd(day:string,weekday:number){let offset=4;while((new Date(`${shiftDay(day,offset)}T12:00:00Z`).getUTCDay()+6)%7!==weekday)offset++;return shiftDay(day,offset);}
 
 export function suggestedSlot(profile:import('./index.ts').Profile,now:string){

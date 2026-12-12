@@ -1,6 +1,7 @@
 import {expect} from '@playwright/test';
-export async function onboard(page:import('@playwright/test').Page){
- await page.goto('/');await page.getByRole('button',{name:'Find my first try'}).click();
+export async function onboard(page:import('@playwright/test').Page,{cloud=false}={}){
+ if(cloud){const {localAccountFixture}=await import('../../scripts/local-account-fixture.mjs');const fixture=await localAccountFixture();await page.goto('/?code='+fixture.code);}
+ else{await page.goto('/demo');await page.getByRole('button',{name:'Find my first try'}).click();}
  await page.getByRole('button',{name:'Make something',exact:true}).click();
  await page.getByRole('button',{name:'Next',exact:true}).click();
  await page.getByRole('button',{name:'20 min',exact:true}).click();

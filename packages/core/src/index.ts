@@ -10,8 +10,9 @@ export const profileSchema = z.strictObject({
  budget:z.enum(['free','low','flex']).default('low'),
  window:z.strictObject({part_of_day:z.enum(['early_morning','nap_time','after_bedtime','weekend','varies']),weekday:z.number().int().min(0).max(6),minutes:z.union([z.literal(20),z.literal(45),z.literal(90)])}).default({part_of_day:'weekend',weekday:6,minutes:45}),
  interests:z.array(z.string().regex(/^[a-z][a-z0-9-]*$/).max(60)).max(3).default([]),
+ quiet_start:z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).default('21:00'),quiet_end:z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).default('08:00'),
  card_day:z.number().int().min(0).max(6).default(6),card_time:z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).default('18:00')
-}).refine(p => !(p.kid_age_bands.includes('none') && p.kid_age_bands.length>1),'No kids is exclusive');
+}).refine(p=>p.quiet_start!==p.quiet_end,'Quiet hours must have different start and end times').refine(p => !(p.kid_age_bands.includes('none') && p.kid_age_bands.length>1),'No kids is exclusive');
 export type Profile = z.infer<typeof profileSchema>;
 
 export const hobbySchema = z.strictObject({

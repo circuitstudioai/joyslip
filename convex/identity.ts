@@ -9,6 +9,10 @@ export async function requireIdentity(ctx:QueryCtx){
  return {owner:identity.issuer+'|'+userId,userId};
 }
 export async function deleteAuthentication(ctx:MutationCtx,userId:Awaited<ReturnType<typeof requireIdentity>>['userId']){
+ for(const link of await ctx.db.query('recoveryLinks').withIndex('by_user',q=>q.eq('source_user',userId)).collect())await ctx.db.delete(link._id);
+ const user=await ctx.db.get(userId);
+ if(user?.email&&user.emailVerificationTime!==undefined){const grant=await ctx.db.query('betaInvites').withIndex('by_email',q=>q.eq('email',user.email!)).unique();if(grant)await ctx.db.delete(grant._id);}
+ for(const receipt of await ctx.db.query('recoveryReceipts').withIndex('by_user',q=>q.eq('user_id',userId)).collect())await ctx.db.delete(receipt._id);
  const sessions=await ctx.db.query('authSessions').withIndex('userId',q=>q.eq('userId',userId)).collect();
  for(const session of sessions){
    for(const token of await ctx.db.query('authRefreshTokens').withIndex('sessionId',q=>q.eq('sessionId',session._id)).collect())await ctx.db.delete(token._id);

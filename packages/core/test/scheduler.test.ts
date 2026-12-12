@@ -68,3 +68,12 @@ test('a late check-in survives period rollover for up to seven days',async()=>{
  const result=await run(s,'due',{},'2026-12-14T12:00:00Z');
  assert.ok((result.value as Due).some(item=>item.id==='checkin:2026-12-06'));
 });
+test('custom quiet hours suppress scheduled delivery until their minute boundary',async()=>{
+ let s=(await run(createProfileState(),'save_profile',{timezone:'UTC',quiet_start:'18:30',quiet_end:'10:15'})).state;
+ s=(await run(s,'set_nudges',{enabled:true})).state;
+ s=(await run(s,'get_card')).state;
+ assert.deepEqual((await run(s,'due',{},'2026-12-06T18:30:00Z')).value,[]);
+ assert.deepEqual((await run(s,'due',{},'2026-12-07T10:14:00Z')).value,[]);
+ assert.ok(((await run(s,'due',{},'2026-12-07T10:15:00Z')).value as Due).length>0);
+ assert.equal((await run(s,'save_profile',{quiet_start:'10:00',quiet_end:'10:00'})).code,'invalid_input');
+});

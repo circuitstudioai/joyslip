@@ -8,7 +8,7 @@ const run=makeFunctionReference<'mutation',{tool:string;input:unknown},{code:str
 const read=makeFunctionReference<'query',Record<string,never>,State>('joyslip:read');
 async function setup(){
  const t=convexTest(schema,modules);
- const make=async()=>t.run(async ctx=>{const user=await ctx.db.insert('users',{isAnonymous:true});const session=await ctx.db.insert('authSessions',{userId:user,expirationTime:Date.now()+86400_000});return {user,session};});
+ const make=async()=>t.run(async ctx=>{const email=crypto.randomUUID()+'@example.test';const user=await ctx.db.insert('users',{email,emailVerificationTime:Date.now()});await ctx.db.insert('betaInvites',{email,expires_at:Date.now()+86400_000,revoked:false});const session=await ctx.db.insert('authSessions',{userId:user,expirationTime:Date.now()+86400_000});return {user,session};});
  const aId=await make(),bId=await make();
  const a=t.withIdentity({subject:aId.user+'|'+aId.session,issuer:'https://fixture.example.test'}),b=t.withIdentity({subject:bId.user+'|'+bId.session,issuer:'https://fixture.example.test'});
  return {t,a,b,aId,bId};

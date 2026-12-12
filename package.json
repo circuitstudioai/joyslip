@@ -13,14 +13,15 @@
   "scripts": {
     "test": "tsx --test packages/core/test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run content:check && node scripts/check-skill.mjs && npm test && npm run test:backend",
+    "check": "npm run typecheck && npm run typecheck:backend && npm run content:check && node scripts/check-skill.mjs && npm test && npm run test:backend",
     "content:build": "tsx scripts/compile-content.ts",
     "content:check": "tsx scripts/compile-content.ts --check",
     "test:backend": "vitest run",
     "cli": "tsx packages/cli/src/index.ts",
     "mcp": "tsx packages/mcp/src/index.ts",
     "test:browser": "playwright test",
-    "dev": "npm run dev --workspace @joyslip/web"
+    "dev": "npm run dev --workspace @joyslip/web",
+    "typecheck:backend": "tsc --noEmit -p convex/tsconfig.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
