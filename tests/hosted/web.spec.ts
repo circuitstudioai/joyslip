@@ -18,7 +18,7 @@ test('hosted demo completes a card flow without backend traffic or saved product
  const backend:string[]=[];page.on('request',request=>{if(/convex\.(cloud|site)/.test(new URL(request.url()).hostname))backend.push(request.url());});
  page.on('websocket',socket=>backend.push(socket.url()));
  await onboard(page);
- await page.getByRole('button',{name:'How to start',exact:true}).click();
+ await page.getByRole('button',{name:'How to start'}).click();
  await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Not this week',exact:true}).click();
  await page.getByRole('button',{name:'Your shelf',exact:true}).click();
