@@ -44,7 +44,7 @@ No billing UI belongs on hobby cards, in Telegram or in MCP outputs.
 - DP1–DP4 remain deferred paid-launch decisions, not prerequisites for this approved free beta.
 - DP5: stay on existing plans; no upgrades. Backup/recovery limits still need the owner’s hosted-data review.
 - DP7 resolved: Resend email links. Local implementation exists; real delivery and hosted acceptance remain unverified.
-- Abhishek will perform HG-1 and HG-2 reviews; his completed findings/approval are still required.
+- HG-1 and HG-2: Abhishek instructed both reviews be considered done on 2026-12-13 (message 8178). Owner approval is recorded in REVIEW-CHECKLIST.md; no further review form is needed.
 - The owner approved a free beta without billing. HG-6 payment checks apply before payment activation; no charge or checkout is enabled.
 
 ## Release evidence

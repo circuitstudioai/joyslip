@@ -24,7 +24,7 @@ Status (2026-12-12): implementation merged; production Convex backend deployed a
 - Resolve frontend hosting: accessible Vercel team is Hobby; owner retained existing-plan policy. No public frontend deployed.
 - Configure a Joyslip-specific domain-restricted `RESEND_API_KEY` in Convex and exact frontend `SITE_URL`. Sender is configured. DNS publication does not establish Resend-account verification or delivery.
 - Complete hosted invited sign-in, recovery, refresh, logout, revocation, export and deletion acceptance with owner-controlled tester inboxes.
-- Owner completes hobby-safety and hosted-data review: [review packet](REVIEW-CHECKLIST.md), [hobby sheet](HOBBY-SAFETY-REVIEW.md).
+- Owner approved/completed hobby-safety and hosted-data reviews on 2026-12-13, message 8178: [approval record](REVIEW-CHECKLIST.md), [hobby sheet](HOBBY-SAFETY-REVIEW.md). This gate is closed; technical acceptance remains open.
 - Dedicated Telegram bot/private token, webhook and quiet-hour delivery acceptance.
 - Clean skill-install verification and PRD HG-5 security/name-clearance checks.
 
@@ -32,7 +32,7 @@ Status (2026-12-12): implementation merged; production Convex backend deployed a
 
 Only actively invited verified-email accounts can use the hosted beta. Export and confirmed deletion remain available after invitation revocation.
 Legacy anonymous-profile recovery requires the original browser capability; ambiguous profiles are preserved, not silently merged.
-No chat transcripts are saved. Hobby content remains draft until the owner records approval.
+No chat transcripts are saved. Owner approval for the current beta hobby packet was recorded on 2026-12-13.
 Provider backups and browser offline copies have deletion limits explained in [privacy](../privacy.md).
 
 See [deployment handover](DEPLOYMENT-2026-12-12.md) and [local implementation evidence](INVITE-BETA-2026-12-12.md).

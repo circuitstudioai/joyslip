@@ -42,7 +42,7 @@ Local fixture-code tests refuse hosted backends. Do not bypass real email accept
 
 ## Required live acceptance before inviting beta users
 
-1. Owner records hobby-safety and hosted-data review approval in [the review packet](beta/REVIEW-CHECKLIST.md).
+1. Owner hobby-safety and hosted-data approval was recorded on 2026-12-13 (message 8178) in [the review packet](beta/REVIEW-CHECKLIST.md). No additional form is needed.
 2. Operator confirms Resend domain verification and configures the missing Joyslip key.
 3. Owner supplies controlled tester inboxes privately, with explicit invitation expiry. Operator creates internal grants; no public self-invitation API exists.
 4. Tester requests a link from the deployed app and confirms inbox delivery. Complete the callback in the requesting browser, preserving browser-bound state and keeping the one-time link private.
