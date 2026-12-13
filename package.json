@@ -21,7 +21,8 @@
     "mcp": "tsx packages/mcp/src/index.ts",
     "test:browser": "playwright test",
     "dev": "npm run dev --workspace @joyslip/web",
-    "typecheck:backend": "tsc --noEmit -p convex/tsconfig.json"
+    "typecheck:backend": "tsc --noEmit -p convex/tsconfig.json",
+    "test:hosted": "playwright test --config playwright.hosted.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

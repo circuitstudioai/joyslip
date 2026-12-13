@@ -35,7 +35,7 @@ No billing UI belongs on hobby cards, in Telegram or in MCP outputs.
 - Region is US East, not the Canada proposal in the incoming PRD.
 - Branch and PR publication is approved, using CONTRIBUTING's organization sign-off.
 - Free invite-only beta, email-link recovery and existing plans were approved on 2026-12-10.
-- No paid upgrade, main-branch merge or Production deployment approval is inferred.
+- Owner explicitly authorized merge/deployment on 2026-12-12; PR #2 merged and the production backend deployed. No paid upgrade is authorized.
 - The owner will create the dedicated Telegram bot.
 
 ## Decisions still needed
@@ -50,6 +50,6 @@ No billing UI belongs on hobby cards, in Telegram or in MCP outputs.
 ## Release evidence
 
 Use VALIDATION.md and TEST-RECEIPTS.md without conflating CI with hosted acceptance.
-PR #2's earlier green head predates this document integration. Check the updated head separately.
+PR #2 merged at `2b24114`; check each follow-up candidate head separately. Hosted runbook: `docs/hosted-demo.md`.
 Local backend timeout flakiness remains recorded; production timing is unproved.
 The $100 budget is a planning cap, not a verified provider-enforced hard limit.
