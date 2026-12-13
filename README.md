@@ -6,7 +6,7 @@ Joyslip is an open-source, no-guilt weekly hobby buddy. Each week it deals one s
 
 The working title was Your Turn. The public repository is [`circuitstudioai/joyslip`](https://github.com/circuitstudioai/joyslip).
 
-This repository is the public home for the project. The implementation branch includes the shared core, web app, Telegram adapter and MCP skill. Hosted beta acceptance is not complete.
+This repository is the public home for the project. The merged implementation includes the shared core, web app, Telegram adapter and MCP skill. Hosted beta acceptance is not complete.
 
 ## License
 
@@ -18,9 +18,9 @@ This repository is the public home for the project. The implementation branch in
 
 Local setup commands are below. Hosted release acceptance is still pending. The product paths are:
 
-- **Hosted web app (main product, planned for v0.1):** a free web app with no account, built on Convex. The goal is a first card in about two minutes.
-- **Hosted Telegram weekly buddy (main product, planned for v0.1):** one card a week in Telegram. It is planned as a paid tier on our own site. The price and scope are not decided yet.
-- **Self-host:** `docker compose up`, or a local Node install with SQLite. No model key is required for demo mode.
+- **Hosted web app:** a free invite-only beta with recoverable email-link accounts, built on Convex. The separate `/demo` flow needs no account and retains no product data.
+- **Hosted Telegram weekly buddy:** one card a week in Telegram, with the same invite-only access rules. Live bot acceptance is separate from the web release; billing is deferred.
+- **Self-host:** a local Node install with SQLite, using the commands below. No model key is required.
 - **As a skill:** install the `joyslip` skill plus its MCP server on OpenClaw, Hermes Agent or nanobot. The skill has no scripts. Review `SKILL.md` before you install anything.
 - **Claude and ChatGPT:** a later path through a remote MCP server. Billing is only on our own site, never inside ChatGPT or Claude.
 
@@ -32,12 +32,14 @@ Local setup commands are below. Hosted release acceptance is still pending. The 
 
 ## Local development build
 
-This implementation is in progress. It has not been released or deployed for beta users.
+The Convex production backend is deployed. A complete hosted beta has not yet passed live acceptance.
 Use fictional details until the release gates in [beta readiness](docs/beta/READINESS.md) are closed.
 
 Requirements: Node 22.13 or newer, npm.
 
 ```bash
+git clone https://github.com/circuitstudioai/joyslip.git
+cd joyslip
 npm ci --ignore-scripts
 npm run check
 npm run cli -- get_card
@@ -53,9 +55,12 @@ Set `JOYSLIP_HOME` to keep fictional fixtures separate from personal profiles.
 npm run dev
 ```
 
+Open `http://localhost:4210/demo` for the account-free demo.
 With no backend URL configured, the web app is a clearly labelled, memory-only preview.
 It does not persist notes or onboarding answers after the tab closes.
 For a Convex backend, set `NEXT_PUBLIC_CONVEX_URL` in `apps/web/.env.local`.
+The hosted root uses verified invited-email accounts; merely setting this URL does not configure email or grant access.
+See [hosted setup and acceptance](docs/hosted-demo.md) for provider configuration and remaining gates.
 Never put a deploy key or private key in a `NEXT_PUBLIC_` variable.
 
 ### Self-host Telegram bot

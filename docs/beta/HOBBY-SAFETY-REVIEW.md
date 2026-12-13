@@ -1,6 +1,8 @@
-# Hobby-safety review — draft content
+# Hobby-safety review — owner-approved beta packet
 
-Reviewer: Abhishek. Status: pending. Prepared 2026-12-12.
+Reviewer: Abhishek. Status: owner-approved 2026-12-13 (Development topic, message 8178). Prepared 2026-12-12.
+
+The owner’s packet-level approval covers the current 30 entries. Individual decision fields below are retained as the original worksheet; no itemized findings were supplied, and completing those fields is not an additional release gate.
 
 Review these 30 entries for adult/child suitability, supervision, materials, time and cost claims. Record changes or dated approval. Automated content checks do not certify safety.
 
